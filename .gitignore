@@ -1,0 +1,55 @@
+# Xcode build products and user-specific state
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# macOS
+.DS_Store
+
+# Local environment and secret files
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.mobileprovision
+*.provisionprofile
+*.pfx
+*.key
+*.cer
+*.crt
+*.keystore
+*.jks
+.netrc
+.npmrc
+.pypirc
+id_rsa*
+id_ed25519*
+Config/LocalSigning.xcconfig
+
+# Local tools, credentials, diagnostics, and temporary data
+.codex/
+.agents/
+.aws/
+.ssh/
+.gnupg/
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.log
+*.xcresult/
+*.dSYM/
+*.ipa
+*.dmg
+*.zip
+screenshots/
+captures/

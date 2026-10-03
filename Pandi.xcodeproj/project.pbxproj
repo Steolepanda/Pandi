@@ -1,0 +1,592 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 71;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000010000000000000001 /* PandiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000001 /* PandiApp.swift */; };
+		A10000020000000000000002 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000020000000000000002 /* AppDelegate.swift */; };
+		A10000030000000000000003 /* InspectionModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000030000000000000003 /* InspectionModels.swift */; };
+		A10000040000000000000004 /* AccessibilityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000040000000000000004 /* AccessibilityManager.swift */; };
+		A10000050000000000000005 /* ScreenCaptureService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000050000000000000005 /* ScreenCaptureService.swift */; };
+		A10000060000000000000006 /* OCRService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000060000000000000006 /* OCRService.swift */; };
+		A10000070000000000000007 /* CursorTextSelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000070000000000000007 /* CursorTextSelector.swift */; };
+		A10000080000000000000008 /* InspectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000080000000000000008 /* InspectorView.swift */; };
+		A10000090000000000000009 /* InspectionCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000090000000000000009 /* InspectionCoordinator.swift */; };
+		A10000100000000000000010 /* GlobalShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000100000000000000010 /* GlobalShortcut.swift */; };
+		A10000110000000000000011 /* CoordinateSpace.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000110000000000000011 /* CoordinateSpace.swift */; };
+		A10000130000000000000013 /* AXSemanticNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000230000000000000023 /* AXSemanticNormalizer.swift */; };
+		A10000140000000000000014 /* CursorContextResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000240000000000000024 /* CursorContextResolver.swift */; };
+		A10000150000000000000015 /* OCRBlockBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000250000000000000025 /* OCRBlockBuilder.swift */; };
+		A10000160000000000000016 /* DisplayValueResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000260000000000000026 /* DisplayValueResolver.swift */; };
+		A10000170000000000000017 /* TargetOCRResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000270000000000000027 /* TargetOCRResolver.swift */; };
+		A10000180000000000000018 /* TargetSelectionController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000280000000000000028 /* TargetSelectionController.swift */; };
+		A10000190000000000000019 /* CaptureModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000290000000000000029 /* CaptureModels.swift */; };
+		A10000200000000000000020 /* LearningModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000300000000000000030 /* LearningModels.swift */; };
+		A10000210000000000000021 /* ModuleModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000310000000000000031 /* ModuleModels.swift */; };
+		A10000220000000000000022 /* CapturePipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000320000000000000032 /* CapturePipeline.swift */; };
+		A10000230000000000000023 /* ModuleManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000330000000000000033 /* ModuleManager.swift */; };
+		A10000240000000000000024 /* ShortcutManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000340000000000000034 /* ShortcutManager.swift */; };
+		A10000250000000000000025 /* PandiSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000350000000000000035 /* PandiSettings.swift */; };
+		A10000360000000000000036 /* PandiLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000360000000000000036 /* PandiLog.swift */; };
+		A10000370000000000000037 /* HanText.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000370000000000000037 /* HanText.swift */; };
+		A10000380000000000000038 /* BuiltInGlossaries.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000380000000000000038 /* BuiltInGlossaries.swift */; };
+		A10000390000000000000039 /* LocalLearningEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000390000000000000039 /* LocalLearningEngine.swift */; };
+		A10000400000000000000040 /* LearningCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000400000000000000040 /* LearningCardView.swift */; };
+		A10000410000000000000041 /* LearningPanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000410000000000000041 /* LearningPanelController.swift */; };
+		A10000420000000000000042 /* CopyConfirmationHUD.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000420000000000000042 /* CopyConfirmationHUD.swift */; };
+		A10000430000000000000043 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000430000000000000043 /* Assets.xcassets */; };
+		A10000500000000000000050 /* HanCharacterGlossary.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000500000000000000050 /* HanCharacterGlossary.swift */; };
+		A10000510000000000000051 /* HanCharacterGlosses.tsv in Resources */ = {isa = PBXBuildFile; fileRef = A20000510000000000000051 /* HanCharacterGlosses.tsv */; };
+		A10000520000000000000052 /* THIRD_PARTY_NOTICES.md in Resources */ = {isa = PBXBuildFile; fileRef = A20000520000000000000052 /* THIRD_PARTY_NOTICES.md */; };
+		B10000010000000000000001 /* PandiLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000001 /* PandiLogicTests.swift */; };
+		B10000020000000000000002 /* PerceptionFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000120000000000000012 /* PerceptionFlowTests.swift */; };
+		B10000030000000000000003 /* LearningEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000130000000000000013 /* LearningEngineTests.swift */; };
+		A10000600000000000000060 /* ChinesePronunciation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000600000000000000060 /* ChinesePronunciation.swift */; };
+		A10000610000000000000061 /* HanStrokeData.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000610000000000000061 /* HanStrokeData.swift */; };
+		A10000620000000000000062 /* HanStrokeAnimationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000620000000000000062 /* HanStrokeAnimationView.swift */; };
+		A10000630000000000000063 /* HanStrokeData.jsonl in Resources */ = {isa = PBXBuildFile; fileRef = A20000630000000000000063 /* HanStrokeData.jsonl */; };
+		A10000640000000000000064 /* HanStrokeIndex.json in Resources */ = {isa = PBXBuildFile; fileRef = A20000640000000000000064 /* HanStrokeIndex.json */; };
+		A10000650000000000000065 /* ARPHICPL.txt in Resources */ = {isa = PBXBuildFile; fileRef = A20000650000000000000065 /* ARPHICPL.txt */; };
+		B10000040000000000000004 /* CharacterLearningTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000140000000000000014 /* CharacterLearningTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		B91000010000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A70000010000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A50000010000000000000001;
+			remoteInfo = Pandi;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		A20000010000000000000001 /* PandiApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PandiApp.swift; sourceTree = "<group>"; };
+		A20000020000000000000002 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		A20000030000000000000003 /* InspectionModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectionModels.swift; sourceTree = "<group>"; };
+		A20000040000000000000004 /* AccessibilityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityManager.swift; sourceTree = "<group>"; };
+		A20000050000000000000005 /* ScreenCaptureService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenCaptureService.swift; sourceTree = "<group>"; };
+		A20000060000000000000006 /* OCRService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCRService.swift; sourceTree = "<group>"; };
+		A20000070000000000000007 /* CursorTextSelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CursorTextSelector.swift; sourceTree = "<group>"; };
+		A20000080000000000000008 /* InspectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectorView.swift; sourceTree = "<group>"; };
+		A20000090000000000000009 /* InspectionCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectionCoordinator.swift; sourceTree = "<group>"; };
+		A20000100000000000000010 /* GlobalShortcut.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalShortcut.swift; sourceTree = "<group>"; };
+		A20000110000000000000011 /* CoordinateSpace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoordinateSpace.swift; sourceTree = "<group>"; };
+		A20000120000000000000012 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A20000130000000000000013 /* Pandi.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pandi.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A20000230000000000000023 /* AXSemanticNormalizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AXSemanticNormalizer.swift; sourceTree = "<group>"; };
+		A20000240000000000000024 /* CursorContextResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CursorContextResolver.swift; sourceTree = "<group>"; };
+		A20000250000000000000025 /* OCRBlockBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCRBlockBuilder.swift; sourceTree = "<group>"; };
+		A20000260000000000000026 /* DisplayValueResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayValueResolver.swift; sourceTree = "<group>"; };
+		A20000270000000000000027 /* TargetOCRResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TargetOCRResolver.swift; sourceTree = "<group>"; };
+		A20000280000000000000028 /* TargetSelectionController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TargetSelectionController.swift; sourceTree = "<group>"; };
+		A20000290000000000000029 /* CaptureModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureModels.swift; sourceTree = "<group>"; };
+		A20000300000000000000030 /* LearningModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningModels.swift; sourceTree = "<group>"; };
+		A20000310000000000000031 /* ModuleModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModuleModels.swift; sourceTree = "<group>"; };
+		A20000320000000000000032 /* CapturePipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapturePipeline.swift; sourceTree = "<group>"; };
+		A20000330000000000000033 /* ModuleManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModuleManager.swift; sourceTree = "<group>"; };
+		A20000340000000000000034 /* ShortcutManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutManager.swift; sourceTree = "<group>"; };
+		A20000350000000000000035 /* PandiSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PandiSettings.swift; sourceTree = "<group>"; };
+		A20000360000000000000036 /* PandiLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PandiLog.swift; sourceTree = "<group>"; };
+		A20000370000000000000037 /* HanText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HanText.swift; sourceTree = "<group>"; };
+		A20000380000000000000038 /* BuiltInGlossaries.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuiltInGlossaries.swift; sourceTree = "<group>"; };
+		A20000390000000000000039 /* LocalLearningEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalLearningEngine.swift; sourceTree = "<group>"; };
+		A20000400000000000000040 /* LearningCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningCardView.swift; sourceTree = "<group>"; };
+		A20000410000000000000041 /* LearningPanelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningPanelController.swift; sourceTree = "<group>"; };
+		A20000420000000000000042 /* CopyConfirmationHUD.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CopyConfirmationHUD.swift; sourceTree = "<group>"; };
+		A20000430000000000000043 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A20000500000000000000050 /* HanCharacterGlossary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HanCharacterGlossary.swift; sourceTree = "<group>"; };
+		A20000510000000000000051 /* HanCharacterGlosses.tsv */ = {isa = PBXFileReference; lastKnownFileType = text; path = HanCharacterGlosses.tsv; sourceTree = "<group>"; };
+		A20000520000000000000052 /* THIRD_PARTY_NOTICES.md */ = {isa = PBXFileReference; lastKnownFileType = text.markdown; path = docs/THIRD_PARTY_NOTICES.md; sourceTree = SOURCE_ROOT; };
+		B20000010000000000000001 /* PandiLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PandiLogicTests.swift; sourceTree = "<group>"; };
+		B20000020000000000000002 /* PandiLogicTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PandiLogicTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B20000120000000000000012 /* PerceptionFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerceptionFlowTests.swift; sourceTree = "<group>"; };
+		B20000130000000000000013 /* LearningEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningEngineTests.swift; sourceTree = "<group>"; };
+		A20000600000000000000060 /* ChinesePronunciation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChinesePronunciation.swift; sourceTree = "<group>"; };
+		A20000610000000000000061 /* HanStrokeData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HanStrokeData.swift; sourceTree = "<group>"; };
+		A20000620000000000000062 /* HanStrokeAnimationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HanStrokeAnimationView.swift; sourceTree = "<group>"; };
+		A20000630000000000000063 /* HanStrokeData.jsonl */ = {isa = PBXFileReference; lastKnownFileType = text; path = HanStrokeData.jsonl; sourceTree = "<group>"; };
+		A20000640000000000000064 /* HanStrokeIndex.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = HanStrokeIndex.json; sourceTree = "<group>"; };
+		A20000650000000000000065 /* ARPHICPL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = ARPHICPL.txt; sourceTree = "<group>"; };
+		B20000140000000000000014 /* CharacterLearningTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterLearningTests.swift; sourceTree = "<group>"; };
+		A20000700000000000000070 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/Signing.xcconfig; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A30000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B30000020000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A40000010000000000000001 /* macOS/Pandi */ = {
+			isa = PBXGroup;
+			children = (
+				A40000020000000000000002 /* App */,
+				A40000030000000000000003 /* Accessibility */,
+				A40000040000000000000004 /* Capture */,
+				A40000050000000000000005 /* Models */,
+				A40000060000000000000006 /* OCR */,
+				A40000070000000000000007 /* Overlay */,
+				A40000120000000000000012 /* Learning */,
+				A40000080000000000000008 /* Shortcut */,
+				A40000090000000000000009 /* Utilities */,
+				A40000100000000000000010 /* Resources */,
+				B40000010000000000000001 /* ../../Tests */,
+				A40000110000000000000011 /* Products */,
+				A20000700000000000000070 /* Signing.xcconfig */,
+			);
+			path = macOS/Pandi;
+			sourceTree = SOURCE_ROOT;
+		};
+		A40000020000000000000002 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				A20000010000000000000001 /* PandiApp.swift */,
+				A20000020000000000000002 /* AppDelegate.swift */,
+				A20000330000000000000033 /* ModuleManager.swift */,
+				A20000350000000000000035 /* PandiSettings.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		A40000030000000000000003 /* Accessibility */ = {
+			isa = PBXGroup;
+			children = (
+				A20000040000000000000004 /* AccessibilityManager.swift */,
+				A20000230000000000000023 /* AXSemanticNormalizer.swift */,
+				A20000240000000000000024 /* CursorContextResolver.swift */,
+			);
+			path = Accessibility;
+			sourceTree = "<group>";
+		};
+		A40000040000000000000004 /* Capture */ = {
+			isa = PBXGroup;
+			children = (
+				A20000050000000000000005 /* ScreenCaptureService.swift */,
+				A20000320000000000000032 /* CapturePipeline.swift */,
+			);
+			path = Capture;
+			sourceTree = "<group>";
+		};
+		A40000050000000000000005 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				A20000030000000000000003 /* InspectionModels.swift */,
+				A20000290000000000000029 /* CaptureModels.swift */,
+				A20000300000000000000030 /* LearningModels.swift */,
+				A20000310000000000000031 /* ModuleModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		A40000060000000000000006 /* OCR */ = {
+			isa = PBXGroup;
+			children = (
+				A20000060000000000000006 /* OCRService.swift */,
+				A20000070000000000000007 /* CursorTextSelector.swift */,
+				A20000250000000000000025 /* OCRBlockBuilder.swift */,
+				A20000260000000000000026 /* DisplayValueResolver.swift */,
+				A20000270000000000000027 /* TargetOCRResolver.swift */,
+			);
+			path = OCR;
+			sourceTree = "<group>";
+		};
+		A40000070000000000000007 /* Overlay */ = {
+			isa = PBXGroup;
+			children = (
+				A20000080000000000000008 /* InspectorView.swift */,
+				A20000090000000000000009 /* InspectionCoordinator.swift */,
+				A20000280000000000000028 /* TargetSelectionController.swift */,
+				A20000420000000000000042 /* CopyConfirmationHUD.swift */,
+			);
+			path = Overlay;
+			sourceTree = "<group>";
+		};
+		A40000080000000000000008 /* Shortcut */ = {
+			isa = PBXGroup;
+			children = (
+				A20000100000000000000010 /* GlobalShortcut.swift */,
+				A20000340000000000000034 /* ShortcutManager.swift */,
+			);
+			path = Shortcut;
+			sourceTree = "<group>";
+		};
+		A40000090000000000000009 /* Utilities */ = {
+			isa = PBXGroup;
+			children = (
+				A20000110000000000000011 /* CoordinateSpace.swift */,
+				A20000360000000000000036 /* PandiLog.swift */,
+				A20000370000000000000037 /* HanText.swift */,
+			);
+			path = Utilities;
+			sourceTree = "<group>";
+		};
+		A40000100000000000000010 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				A20000120000000000000012 /* Info.plist */,
+				A20000430000000000000043 /* Assets.xcassets */,
+				A20000510000000000000051 /* HanCharacterGlosses.tsv */,
+				A20000520000000000000052 /* THIRD_PARTY_NOTICES.md */,
+				A20000630000000000000063 /* HanStrokeData.jsonl */,
+				A20000640000000000000064 /* HanStrokeIndex.json */,
+				A20000650000000000000065 /* ARPHICPL.txt */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		A40000110000000000000011 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A20000130000000000000013 /* Pandi.app */,
+				B20000020000000000000002 /* PandiLogicTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A40000120000000000000012 /* Learning */ = {
+			isa = PBXGroup;
+			children = (
+				A20000380000000000000038 /* BuiltInGlossaries.swift */,
+				A20000500000000000000050 /* HanCharacterGlossary.swift */,
+				A20000390000000000000039 /* LocalLearningEngine.swift */,
+				A20000400000000000000040 /* LearningCardView.swift */,
+				A20000410000000000000041 /* LearningPanelController.swift */,
+				A20000600000000000000060 /* ChinesePronunciation.swift */,
+				A20000610000000000000061 /* HanStrokeData.swift */,
+				A20000620000000000000062 /* HanStrokeAnimationView.swift */,
+			);
+			path = Learning;
+			sourceTree = "<group>";
+		};
+		B40000010000000000000001 /* ../../Tests */ = {
+			isa = PBXGroup;
+			children = (
+				B20000010000000000000001 /* PandiLogicTests.swift */,
+				B20000130000000000000013 /* LearningEngineTests.swift */,
+				B20000120000000000000012 /* PerceptionFlowTests.swift */,
+				B20000140000000000000014 /* CharacterLearningTests.swift */,
+			);
+			path = ../../Tests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A50000010000000000000001 /* Pandi */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A60000020000000000000002 /* Build configuration list for PBXNativeTarget "Pandi" */;
+			buildPhases = (
+				A30000020000000000000002 /* Sources */,
+				A30000010000000000000001 /* Frameworks */,
+				A30000030000000000000003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Pandi;
+			productName = Pandi;
+			productReference = A20000130000000000000013 /* Pandi.app */;
+			productType = "com.apple.product-type.application";
+		};
+		B50000010000000000000001 /* PandiLogicTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B60000010000000000000001 /* Build configuration list for PBXNativeTarget "PandiLogicTests" */;
+			buildPhases = (
+				B30000010000000000000001 /* Sources */,
+				B30000020000000000000002 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B92000010000000000000001 /* PBXTargetDependency */,
+			);
+			name = PandiLogicTests;
+			productName = PandiLogicTests;
+			productReference = B20000020000000000000002 /* PandiLogicTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A70000010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastUpgradeCheck = 2650;
+			};
+			buildConfigurationList = A60000010000000000000001 /* Build configuration list for PBXProject "Pandi" */;
+			compatibilityVersion = "Xcode 16.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A40000010000000000000001 /* macOS/Pandi */;
+			productRefGroup = A40000110000000000000011 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A50000010000000000000001 /* Pandi */,
+				B50000010000000000000001 /* PandiLogicTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A30000030000000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000430000000000000043 /* Assets.xcassets in Resources */,
+				A10000510000000000000051 /* HanCharacterGlosses.tsv in Resources */,
+				A10000520000000000000052 /* THIRD_PARTY_NOTICES.md in Resources */,
+				A10000630000000000000063 /* HanStrokeData.jsonl in Resources */,
+				A10000640000000000000064 /* HanStrokeIndex.json in Resources */,
+				A10000650000000000000065 /* ARPHICPL.txt in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A30000020000000000000002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000010000000000000001 /* PandiApp.swift in Sources */,
+				A10000020000000000000002 /* AppDelegate.swift in Sources */,
+				A10000030000000000000003 /* InspectionModels.swift in Sources */,
+				A10000040000000000000004 /* AccessibilityManager.swift in Sources */,
+				A10000050000000000000005 /* ScreenCaptureService.swift in Sources */,
+				A10000060000000000000006 /* OCRService.swift in Sources */,
+				A10000070000000000000007 /* CursorTextSelector.swift in Sources */,
+				A10000080000000000000008 /* InspectorView.swift in Sources */,
+				A10000090000000000000009 /* InspectionCoordinator.swift in Sources */,
+				A10000100000000000000010 /* GlobalShortcut.swift in Sources */,
+				A10000110000000000000011 /* CoordinateSpace.swift in Sources */,
+				A10000130000000000000013 /* AXSemanticNormalizer.swift in Sources */,
+				A10000140000000000000014 /* CursorContextResolver.swift in Sources */,
+				A10000150000000000000015 /* OCRBlockBuilder.swift in Sources */,
+				A10000160000000000000016 /* DisplayValueResolver.swift in Sources */,
+				A10000170000000000000017 /* TargetOCRResolver.swift in Sources */,
+				A10000180000000000000018 /* TargetSelectionController.swift in Sources */,
+				A10000190000000000000019 /* CaptureModels.swift in Sources */,
+				A10000200000000000000020 /* LearningModels.swift in Sources */,
+				A10000210000000000000021 /* ModuleModels.swift in Sources */,
+				A10000220000000000000022 /* CapturePipeline.swift in Sources */,
+				A10000230000000000000023 /* ModuleManager.swift in Sources */,
+				A10000240000000000000024 /* ShortcutManager.swift in Sources */,
+				A10000250000000000000025 /* PandiSettings.swift in Sources */,
+				A10000360000000000000036 /* PandiLog.swift in Sources */,
+				A10000370000000000000037 /* HanText.swift in Sources */,
+				A10000380000000000000038 /* BuiltInGlossaries.swift in Sources */,
+				A10000500000000000000050 /* HanCharacterGlossary.swift in Sources */,
+				A10000390000000000000039 /* LocalLearningEngine.swift in Sources */,
+				A10000400000000000000040 /* LearningCardView.swift in Sources */,
+				A10000410000000000000041 /* LearningPanelController.swift in Sources */,
+				A10000420000000000000042 /* CopyConfirmationHUD.swift in Sources */,
+				A10000600000000000000060 /* ChinesePronunciation.swift in Sources */,
+				A10000610000000000000061 /* HanStrokeData.swift in Sources */,
+				A10000620000000000000062 /* HanStrokeAnimationView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B30000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B10000010000000000000001 /* PandiLogicTests.swift in Sources */,
+				B10000020000000000000002 /* PerceptionFlowTests.swift in Sources */,
+				B10000030000000000000003 /* LearningEngineTests.swift in Sources */,
+				B10000040000000000000004 /* CharacterLearningTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B92000010000000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A50000010000000000000001 /* Pandi */;
+			targetProxy = B91000010000000000000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		A80000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A20000700000000000000070 /* Signing.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				INFOPLIST_FILE = macOS/Pandi/Resources/Info.plist;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-weak_framework",
+					Translation,
+					"-weak_framework",
+					_Translation_SwiftUI,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.pandi.inspector;
+				PRODUCT_NAME = Pandi;
+				SDKROOT = macosx;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		A80000020000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A20000700000000000000070 /* Signing.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+
+				ENABLE_HARDENED_RUNTIME = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				INFOPLIST_FILE = macOS/Pandi/Resources/Info.plist;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-weak_framework",
+					Translation,
+					"-weak_framework",
+					_Translation_SwiftUI,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.pandi.inspector;
+				PRODUCT_NAME = Pandi;
+				SDKROOT = macosx;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		A80000030000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ONLY_ACTIVE_ARCH = YES;
+			};
+			name = Debug;
+		};
+		A80000040000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+			};
+			name = Release;
+		};
+		B80000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A20000700000000000000070 /* Signing.xcconfig */;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_MODULES = YES;
+
+				CURRENT_PROJECT_VERSION = 1;
+
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pandi.inspector.tests;
+				PRODUCT_NAME = PandiLogicTests;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Pandi.app/Contents/MacOS/Pandi";
+			};
+			name = Debug;
+		};
+		B80000020000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A20000700000000000000070 /* Signing.xcconfig */;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_MODULES = YES;
+
+				CURRENT_PROJECT_VERSION = 1;
+
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pandi.inspector.tests;
+				PRODUCT_NAME = PandiLogicTests;
+				SDKROOT = macosx;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Pandi.app/Contents/MacOS/Pandi";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A60000010000000000000001 /* Build configuration list for PBXProject "Pandi" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A80000030000000000000003 /* Debug */,
+				A80000040000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A60000020000000000000002 /* Build configuration list for PBXNativeTarget "Pandi" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A80000010000000000000001 /* Debug */,
+				A80000020000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B60000010000000000000001 /* Build configuration list for PBXNativeTarget "PandiLogicTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B80000010000000000000001 /* Debug */,
+				B80000020000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A70000010000000000000001 /* Project object */;
+}

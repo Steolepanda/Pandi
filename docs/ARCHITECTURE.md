@@ -1,0 +1,57 @@
+# Pandi Build 5 architecture
+
+Pandi is a small native macOS menu-bar utility. Perception (AX + OCR), capture, learning, and module knowledge are separate layers; platform access sits behind protocols so the decision logic is unit-tested with recorded snapshots and OCR observations.
+
+```text
+AppDelegate (menu bar, inspector window, HUD)
+    ├─ ShortcutManager ── Option–Space / Shift–Command–1 / Shift–Command–2
+    └─ InspectionCoordinator (orchestration only)
+           ├─ PandiSettings      (observed directly by views)
+           ├─ ModuleManager      (observed directly by views)
+           ├─ CursorContextResolver ─┐
+           ├─ CaptureCoordinator ────┤  AccessibilityProviding
+           │     └─ OCRCapturePipeline ─ ScreenCapturing / TextRecognizing
+           ├─ TargetOCRResolver
+           ├─ LearningEngine (LocalLearningEngine)
+           └─ LearningPanelController → LearningCardView (+ on-device Translation)
+
+Option–Space
+    ↓ current Quartz mouse position
+    ├─ Accessibility element lookup → AX snapshot → semantic normalization
+    └─ bounded capture when AX semantics are generic/empty
+           └─ Vision OCR → blocks → cursor-relative selection / display values
+    ↓ CursorContext → InspectionRecord (inspector) + learning card
+
+Shift–Command–1 / Shift–Command–2
+    ↓ per-display AppKit selection overlay (Escape cancels)
+    ↓ exact Quartz region → single-frame capture → Vision OCR → reading order
+    ↓ TextCaptureResult
+    ├─ TargetOCRResolver → CursorContext(source: targetOCR) → inspector
+    ├─ ⇧⌘2: ClipboardService + copy confirmation HUD
+    └─ ⇧⌘1: LearningRequest(text + ModuleKnowledge) → LearningResponse → card
+```
+
+## Components
+
+- `AccessibilityManager` (`AccessibilityProviding`) requests trust and reads AX attributes defensively. Missing attributes are represented as `nil`, while useful raw attributes are retained for diagnostics.
+- `AXSemanticNormalizer` classifies menu items, text fields, static text, buttons, parameter-like controls, groups, and unknown roles. It keeps primary text, help, and raw values separate.
+- `ScreenCaptureService` (`ScreenCapturing`) computes a display-clamped 600 × 220 point ROI above the pointer. macOS 15.2+ uses ScreenCaptureKit’s direct rectangle capture, macOS 14.0–15.1 uses a ScreenCaptureKit display filter with a source rect, and only macOS 13 falls back to CoreGraphics. When the window under the pointer (owned by the inspected app) is discoverable, the automatic ROI is constrained to it if the intersection remains useful. Selections use a separate exact-region path and are never clipped to a window.
+- `TargetSelectionController` presents a subtle AppKit dimming overlay per display, converts the local AppKit rectangle into Quartz global coordinates, and removes all overlay windows before capture.
+- `OCRService` (`TextRecognizing`) runs `VNRecognizeTextRequest` locally with configurable `en-US`, `zh-Hans`, and `fr-FR` languages and maps Vision’s normalized lower-left boxes to global top-left diagnostic coordinates through `CoordinateSpace`.
+- `OCRBlockBuilder` builds visual lines before paragraph-like blocks, avoids short stacked labels, and exposes a shared reading-order reconstruction for Target Mode.
+- `DisplayValueResolver` reconstructs only spatially adjacent number/unit and musical-ratio tokens, preserving display strings such as `1.42 kHz`, `-6 dB`, and `1/8T` without numeric conversion.
+- `TargetOCRResolver` turns a selected-region `TextCaptureResult` into a normal `CursorContext` with `targetOCR` provenance, selection/capture metadata, bounds, OCR observations, blocks, and confidence. One capture serves both the clipboard and the inspector.
+- `CursorContextResolver` owns the AX-first fallback flow and returns a structured `PerceptionResult`.
+- `InspectionCoordinator` runs the three commands and publishes one `InspectionRecord` per result. It does not own settings or modules; views observe `PandiSettings` and `ModuleManager` directly, and `AppDelegate` subscribes to them with Combine.
+- `CaptureCoordinator` owns the reusable region-selection lifecycle and delegates selected-region work to `OCRCapturePipeline`. Learn Selection and Capture Text share the same selection controller and OCR pipeline.
+- `OCRCapturePipeline` owns selected-region capture, OCR, block reconstruction, text normalization, and capture diagnostics.
+- `ClipboardService` is the only pasteboard writer. Capture Text trims outer whitespace, preserves internal line breaks, and does not touch the clipboard when no usable text is detected.
+- `ModuleManager` loads the undeletable General and Music Production built-ins (the latter with the `BuiltInGlossaries.musicProduction` starter glossary), restores the active module, and validates/imports data-only `.pandi-module` directories under Application Support. `knowledge(for:)` returns an immutable `ModuleKnowledge` snapshot of a module plus its `baseModuleID` chain. External packages cannot execute code.
+- `LocalLearningEngine` is fully on-device: `NLLanguageRecognizer` constrained to the module's source languages, pinyin via `CFStringTransform`, and `GlossaryMatcher` (whole-word Latin matches, substring Han matches, longest match wins). Chinese variant resolution is separate from recognition: `HanVariant` trusts the ICU Simplified/Traditional script transforms when the captured characters actually differ ("收藏夹" is Simplified, "系統設定" is Traditional) and otherwise falls back to the variant the module declares, because the recognizer reports Traditional for characters shared by both scripts ("回放") and that would ask macOS for the wrong on-device model. It returns a `TranslationPlan`; `LearningCardView` executes it with Apple's Translation framework on macOS 15+ because translation sessions are handed out through SwiftUI. Text already in the module's target language is translated into the user's system language.
+- `LearningPanelController` shows the card in a non-activating floating panel beside the text; the frontmost app stays active. The card is only shown after capture, so it never appears in captured pixels. The card's header is a drag handle: the controller moves the panel with the drag translation and remembers that the user placed it, so later results in the same card keep that position (clamped on screen) instead of snapping back to the anchor. Closing the card forgets the placement and the next card is anchored to its own text.
+- `LearningCardView` executes the translation plan through Apple's Translation framework. Each new phase carries a fresh request id, so re-learning the same text re-runs translation; a watchdog nudges a missed session once and then surfaces a retry instead of leaving the spinner stuck forever. Pointing at a character chip shows its meaning: `HanCharacterGlossary` serves a short offline English gloss from the bundled Unihan `kDefinition` table (parsed once, off the main actor), and the view adds the active module's definition when the character occurs in a glossary term.
+- `ShortcutManager` owns the three global commands and exposes explicit registration states: Option–Space (learn under cursor), Shift–Command–1 (learn selection), Shift–Command–2 (capture text). Shift–Command–3/4/5 stay free for macOS screenshots.
+
+## Explicit limitations
+
+The Build 5 app does not infer semantic Ableton state, continuously monitor the pointer, or identify the Live Object Model object under the pointer. Those are later phases. A selection is constrained to one display, which keeps screen-to-capture coordinate conversion explicit and correct across Retina scaling and display arrangements. ScreenCaptureKit is used on macOS 14 and newer; the CoreGraphics path remains isolated as the macOS 13 compatibility fallback. On macOS 13–14 the learning card shows pinyin and glossary matches but no translation. Launch-at-login uses `SMAppService.mainApp` from the menu-bar item. The inspector remains optional to the capture flow; closing it does not terminate Pandi.

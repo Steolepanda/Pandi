@@ -1,0 +1,68 @@
+# Development notes
+
+## Workflow
+
+Build the Xcode project, grant permissions, and run the manual Ableton matrix in the findings documents. Use the debug UI to record actual observed behavior; do not fill findings from assumptions.
+
+The app is intentionally a diagnostic prototype. Keep responsibilities small and preserve explicit coordinate conversions. The perception layer (confidence-aware bilingual OCR ranking, CJK-aware joining, AX normalization, parameter-value resolution, provenance, diagnostics) is unchanged from Build 4. Build 5 adds the learning loop on top of it using only on-device frameworks. Do not add a Max for Live device, cloud AI, or network service without revisiting `PRIVACY_ARCHITECTURE.md`.
+
+Platform access goes through `AccessibilityProviding`, `ScreenCapturing`, and `TextRecognizing`. `PerceptionFlowTests` drives `CursorContextResolver` and the capture pipeline with fakes; add a test there with the recorded snapshot/observations whenever a real Ableton case misbehaves. The project builds in the Swift 6 language mode with complete concurrency checking and should stay warning-free.
+
+The main result model is `CursorContext`. It keeps semantic fields separate: `primaryText`, `displayValue`, `helpText`, `rawValueDescription`, source/provenance, confidence, and diagnostics. `CursorContextResolver` is AX-first, falls back to bounded OCR for generic or empty AX results, and uses micro OCR only for parameter-like controls with usable bounds.
+
+Run the deterministic logic tests with:
+
+```sh
+xcodebuild -project Pandi.xcodeproj -scheme PandiLogicTests -configuration Debug \
+  -derivedDataPath build/DerivedData \
+  -destination 'platform=macOS,arch=arm64' \
+  CODE_SIGNING_ALLOWED=NO test
+```
+
+## Manual test sequence
+
+1. Launch Pandi and confirm the Accessibility badge becomes green after permission is granted.
+2. Confirm Screen Recording is requested only when OCR is needed; Target Mode reports a useful permission state if it is unavailable.
+3. With Ableton frontmost, move over an exposed control and press Option–Space.
+4. Verify the inspector separates primary text, display value, help text, raw AX value, and source.
+5. Move over Info View text, menus, context menus, tooltips, browser labels, device labels, parameter labels, status text, and dialogs.
+6. Compare the returned text with the red OCR boxes and grouped OCR blocks in the diagnostic image.
+7. Press Shift–Command–2, drag a rectangle around one line, several lines, and an entire paragraph, then verify the clipboard text, that the inspector source is `targetOCR`, and that the selection bounds are visible in diagnostics.
+8. Repeat on a secondary display and press Escape before releasing the mouse.
+9. Press Shift–Command–1 around English and Chinese Live labels; check pinyin, glossary matches, and translation direction in the learning card, and that the card appears next to the selection on the same display.
+10. Drag the card by its header (the grip next to the module badge) and confirm it follows the pointer, stays on screen, and keeps the position you chose when the next result arrives in the same card.
+11. Point at a character in the card's **Characters** row and confirm the detail panel shows a short English meaning; characters that belong to a glossary match should also show the module's definition.
+12. Repeatedly learn the same text (Option–Space twice) and confirm the on-device translation appears without leaving "Translating on device…" on screen. If it does stall, confirm the card reports it and the **Try Again** button recovers.
+13. Click a character chip and confirm Mandarin pronunciation and stroke order. Click the same character again, quickly switch characters, replay the animation, and close the card during playback. Confirm speech stops on dismissal and a new learning result clears the previous selection. Check simplified and traditional characters, a character outside the stroke dataset, and Reduce Motion.
+14. Record the exact Ableton version, macOS version, display arrangement, scaling, and result in the findings documents.
+
+## Coordinate testing
+
+Test the primary display, a display arranged above/below the primary display, Retina and non-Retina scaling, and a pointer near each display edge. Verify that the bounded ROI remains on the intended display and that OCR boxes align with the visible text.
+
+## Known prototype limitations
+
+- Shortcuts are Option–Space (learn under cursor), Shift–Command–1 (learn selection), and Shift–Command–2 (capture text); they are defined in `ShortcutDefinition.defaults` and not yet user-configurable.
+- OCR recognition languages default to English (`en-US`), French (`fr-FR`), Simplified Chinese (`zh-Hans`), and Traditional Chinese (`zh-Hant`) with Vision language detection enabled; there is not yet a preferences UI.
+- Pinyin for polyphonic characters in the per-character breakdown is the isolated reading and can differ from the contextual reading shown above it.
+- The debug window retains the most recent in-memory capture while open so the boxes can be inspected.
+- Shared builds use ad-hoc signing; an ignored local configuration can select your Apple Development certificate. CI builds with `CODE_SIGNING_ALLOWED=NO`.
+
+## Offline stroke resources
+
+`Tools/generate_han_strokes.py` verifies the upstream graphics SHA-256, copies the source unchanged, and builds a byte-offset index. `HanStrokeStore` performs indexed reads on an actor and decodes only the selected character; `HanStrokeAnimationView` clips animated median paths to their stroke outlines. The data adds about 30 MB to the app. See `THIRD_PARTY_NOTICES.md` and the bundled `ARPHICPL.txt` for attribution and redistribution terms.
+
+## Local code signing
+
+`Config/Signing.xcconfig` supplies portable ad-hoc signing defaults for the app
+and tests. For a stable development signature, create
+`Config/LocalSigning.xcconfig` (ignored by Git) with:
+
+```xcconfig
+CODE_SIGN_IDENTITY = Apple Development
+CODE_SIGN_STYLE = Automatic
+DEVELOPMENT_TEAM = YOUR_TEAM_ID
+```
+
+Replace the placeholder with your own team identifier. Keep signing overrides,
+certificates, provisioning profiles, and account details out of source control.
