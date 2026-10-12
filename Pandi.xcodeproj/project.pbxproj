@@ -37,7 +37,7 @@
 		A10000390000000000000039 /* LocalLearningEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000390000000000000039 /* LocalLearningEngine.swift */; };
 		A10000400000000000000040 /* LearningCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000400000000000000040 /* LearningCardView.swift */; };
 		A10000410000000000000041 /* LearningPanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000410000000000000041 /* LearningPanelController.swift */; };
-		A10000420000000000000042 /* CopyConfirmationHUD.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000420000000000000042 /* CopyConfirmationHUD.swift */; };
+		A10000420000000000000042 /* StatusHUD.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000420000000000000042 /* StatusHUD.swift */; };
 		A10000430000000000000043 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000430000000000000043 /* Assets.xcassets */; };
 		A10000500000000000000050 /* HanCharacterGlossary.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000500000000000000050 /* HanCharacterGlossary.swift */; };
 		A10000510000000000000051 /* HanCharacterGlosses.tsv in Resources */ = {isa = PBXBuildFile; fileRef = A20000510000000000000051 /* HanCharacterGlosses.tsv */; };
@@ -97,7 +97,7 @@
 		A20000390000000000000039 /* LocalLearningEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalLearningEngine.swift; sourceTree = "<group>"; };
 		A20000400000000000000040 /* LearningCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningCardView.swift; sourceTree = "<group>"; };
 		A20000410000000000000041 /* LearningPanelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningPanelController.swift; sourceTree = "<group>"; };
-		A20000420000000000000042 /* CopyConfirmationHUD.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CopyConfirmationHUD.swift; sourceTree = "<group>"; };
+		A20000420000000000000042 /* StatusHUD.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusHUD.swift; sourceTree = "<group>"; };
 		A20000430000000000000043 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A20000500000000000000050 /* HanCharacterGlossary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HanCharacterGlossary.swift; sourceTree = "<group>"; };
 		A20000510000000000000051 /* HanCharacterGlosses.tsv */ = {isa = PBXFileReference; lastKnownFileType = text; path = HanCharacterGlosses.tsv; sourceTree = "<group>"; };
@@ -213,7 +213,7 @@
 				A20000080000000000000008 /* InspectorView.swift */,
 				A20000090000000000000009 /* InspectionCoordinator.swift */,
 				A20000280000000000000028 /* TargetSelectionController.swift */,
-				A20000420000000000000042 /* CopyConfirmationHUD.swift */,
+				A20000420000000000000042 /* StatusHUD.swift */,
 			);
 			path = Overlay;
 			sourceTree = "<group>";
@@ -402,7 +402,7 @@
 				A10000390000000000000039 /* LocalLearningEngine.swift in Sources */,
 				A10000400000000000000040 /* LearningCardView.swift in Sources */,
 				A10000410000000000000041 /* LearningPanelController.swift in Sources */,
-				A10000420000000000000042 /* CopyConfirmationHUD.swift in Sources */,
+				A10000420000000000000042 /* StatusHUD.swift in Sources */,
 				A10000600000000000000060 /* ChinesePronunciation.swift in Sources */,
 				A10000610000000000000061 /* HanStrokeData.swift in Sources */,
 				A10000620000000000000062 /* HanStrokeAnimationView.swift in Sources */,

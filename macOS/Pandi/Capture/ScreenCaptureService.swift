@@ -8,8 +8,10 @@ protocol ScreenCapturing: Sendable {
     /// Automatic cursor ROI: 600 × 220 points, primarily above the pointer.
     func capture(around point: CGPoint, windowOwnerPID: pid_t?) async -> CaptureFrame?
     /// Heuristic capture that may be constrained to the owning app's window.
+    /// Pandi's own windows (the learning card, the inspector) are left out.
     func capture(region: CGRect, anchor: CGPoint, windowOwnerPID: pid_t?) async -> CaptureFrame?
-    /// Exact user-selected region, only clamped to its display.
+    /// Exact user-selected region, only clamped to its display. It captures
+    /// what the user sees, including Pandi's windows.
     func captureExact(region: CGRect, anchor: CGPoint) async -> CaptureFrame?
 }
 
@@ -47,7 +49,9 @@ final class ScreenCaptureService: ScreenCapturing {
             }
         }
         let region = CoordinateSpace.clamp(boundedToWindow ?? requested, to: displayBounds)
-        guard let image = await captureImage(region: region, displayID: displayID) else { return nil }
+        // A learning card left open near the pointer must not be read back as
+        // the text under the pointer.
+        guard let image = await captureImage(region: region, displayID: displayID, excludingOwnWindows: true) else { return nil }
         return CaptureFrame(image: image, region: region, displayBounds: displayBounds, ownerWindowBounds: windowBounds)
     }
 
@@ -59,7 +63,7 @@ final class ScreenCaptureService: ScreenCapturing {
         let displayBounds = CGDisplayBounds(displayID)
         let region = CoordinateSpace.clamp(requested, to: displayBounds)
         guard !region.isNull, region.width > 0, region.height > 0 else { return nil }
-        guard let image = await captureImage(region: region, displayID: displayID) else { return nil }
+        guard let image = await captureImage(region: region, displayID: displayID, excludingOwnWindows: false) else { return nil }
         return CaptureFrame(image: image, region: region, displayBounds: displayBounds, ownerWindowBounds: nil)
     }
 
@@ -73,18 +77,48 @@ final class ScreenCaptureService: ScreenCapturing {
     /// macOS 15.2+: direct global-rectangle capture.
     /// macOS 14.0–15.1: ScreenCaptureKit display filter with a source rect.
     /// macOS 13.x: CoreGraphics compatibility capture.
-    private func captureImage(region: CGRect, displayID: CGDirectDisplayID) async -> CGImage? {
-        if #available(macOS 15.2, *) {
+    /// The direct capture cannot leave windows out, so a region that overlaps
+    /// one of Pandi's windows uses the display filter instead.
+    private func captureImage(region: CGRect, displayID: CGDirectDisplayID, excludingOwnWindows: Bool) async -> CGImage? {
+        let excludesWindows = excludingOwnWindows && ownWindowsIntersect(region)
+        if #available(macOS 15.2, *), !excludesWindows {
             if let image = await captureWithScreenCaptureKitRect(region: region) { return image }
         }
         if #available(macOS 14.0, *) {
-            return await captureWithScreenCaptureKitFilter(region: region, displayID: displayID)
+            return await captureWithScreenCaptureKitFilter(region: region, displayID: displayID, excludingOwnWindows: excludesWindows)
         }
-        return captureWithCompatibilityCoreGraphics(region: region)
+        return captureWithCompatibilityCoreGraphics(region: region, excludingOwnWindows: excludesWindows)
     }
 
-    private func captureWithCompatibilityCoreGraphics(region: CGRect) -> CGImage? {
-        CGWindowListCreateImage(region, .optionOnScreenOnly, kCGNullWindowID, .bestResolution)
+    private func captureWithCompatibilityCoreGraphics(region: CGRect, excludingOwnWindows: Bool) -> CGImage? {
+        guard excludingOwnWindows else {
+            return CGWindowListCreateImage(region, .optionOnScreenOnly, kCGNullWindowID, .bestResolution)
+        }
+        let windowIDs = onScreenWindows()
+            .filter { $0[kCGWindowOwnerPID as String] as? pid_t != Self.ownProcessID }
+            .compactMap { $0[kCGWindowNumber as String] as? CGWindowID }
+        let pointers = windowIDs.map { UnsafeRawPointer(bitPattern: UInt($0)) }
+        let array = pointers.withUnsafeBufferPointer { buffer in
+            CFArrayCreate(nil, UnsafeMutablePointer(mutating: buffer.baseAddress), buffer.count, nil)
+        }
+        guard let array else { return nil }
+        return CGImage(windowListFromArrayScreenBounds: region, windowArray: array, imageOption: .bestResolution)
+    }
+
+    private static let ownProcessID = ProcessInfo.processInfo.processIdentifier
+
+    private func onScreenWindows() -> [[String: Any]] {
+        CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] ?? []
+    }
+
+    /// Window bounds and owners are readable without Screen Recording access.
+    private func ownWindowsIntersect(_ region: CGRect) -> Bool {
+        onScreenWindows().contains { entry in
+            guard entry[kCGWindowOwnerPID as String] as? pid_t == Self.ownProcessID,
+                  let bounds = entry[kCGWindowBounds as String] as? NSDictionary else { return false }
+            var rect = CGRect.zero
+            return CGRectMakeWithDictionaryRepresentation(bounds, &rect) && rect.intersects(region)
+        }
     }
 
     @available(macOS 15.2, *)
@@ -97,11 +131,14 @@ final class ScreenCaptureService: ScreenCapturing {
     }
 
     @available(macOS 14.0, *)
-    private func captureWithScreenCaptureKitFilter(region: CGRect, displayID: CGDirectDisplayID) async -> CGImage? {
+    private func captureWithScreenCaptureKitFilter(region: CGRect, displayID: CGDirectDisplayID, excludingOwnWindows: Bool) async -> CGImage? {
         do {
             let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
             guard let display = content.displays.first(where: { $0.displayID == displayID }) else { return nil }
-            let filter = SCContentFilter(display: display, excludingWindows: [])
+            let excluded = excludingOwnWindows
+                ? content.windows.filter { $0.owningApplication?.processID == Self.ownProcessID }
+                : []
+            let filter = SCContentFilter(display: display, excludingWindows: excluded)
             let displayBounds = CGDisplayBounds(displayID)
             let scale = CGFloat(filter.pointPixelScale)
             let configuration = SCStreamConfiguration()
@@ -118,8 +155,7 @@ final class ScreenCaptureService: ScreenCapturing {
     }
 
     private func boundsOfWindow(ownedBy pid: pid_t, containing point: CGPoint) -> CGRect? {
-        guard let info = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] else { return nil }
-        let candidates = info.compactMap { entry -> CGRect? in
+        let candidates = onScreenWindows().compactMap { entry -> CGRect? in
             guard let ownerPID = entry[kCGWindowOwnerPID as String] as? pid_t,
                   ownerPID == pid,
                   let layer = entry[kCGWindowLayer as String] as? Int,

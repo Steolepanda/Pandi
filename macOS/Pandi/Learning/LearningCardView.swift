@@ -188,7 +188,7 @@ private struct ResultView: View {
                                 Button {
                                     selectedCharacter = reading.character
                                     playbackID = UUID()
-                                    pronunciation.speak(reading.character)
+                                    pronunciation.speak(reading.spokenText)
                                 } label: {
                                     CharacterCell(
                                         reading: reading,
@@ -197,7 +197,7 @@ private struct ResultView: View {
                                 }
                                 .buttonStyle(.plain)
                                 .help("Pronounce \(reading.character) and animate its strokes")
-                                .accessibilityLabel("\(reading.character), \(reading.pinyin)")
+                                .accessibilityLabel(reading.word.map { "\(reading.character), \(reading.pinyin) in \($0)" } ?? "\(reading.character), \(reading.pinyin)")
                                 .accessibilityHint("Speak in Mandarin and show stroke order")
                                 .onHover { hovering in
                                     if hovering {
@@ -246,6 +246,12 @@ private struct ResultView: View {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(reading.character).font(.title3)
                     Text(reading.pinyin).font(.callout).foregroundStyle(.secondary)
+                    if let word = reading.word, let alone = reading.isolatedPinyin {
+                        Text("in \(word) · alone: \(alone)")
+                            .font(.caption)
+                            .foregroundStyle(.tertiary)
+                            .lineLimit(1)
+                    }
                 }
                 Text(meaning(for: reading))
                     .font(.callout)
@@ -382,7 +388,7 @@ private struct OnDeviceTranslationView: View {
         case needsDownload
         case preparingDownload
         case translating
-        case translated(String)
+        case translated(String, pinyin: String?)
         case unsupported
         case failed(String)
     }
@@ -457,10 +463,10 @@ private struct OnDeviceTranslationView: View {
                 ProgressView().controlSize(.small)
                 Text("Translating on device…").foregroundStyle(.secondary)
             }
-        case let .translated(text):
+        case let .translated(text, pinyin):
             VStack(alignment: .leading, spacing: 2) {
                 Text(text).textSelection(.enabled)
-                if let pinyin = transliterator.pinyin(for: text) {
+                if let pinyin {
                     Text(pinyin).font(.callout).foregroundStyle(.secondary).textSelection(.enabled)
                 }
             }
@@ -557,7 +563,7 @@ private struct OnDeviceTranslationView: View {
             let response = try await session.translate(plan.text)
             guard canContinue(operation) else { return }
             cancelWatchdog(for: operation)
-            state = .translated(response.targetText)
+            state = .translated(response.targetText, pinyin: transliterator.pinyin(for: response.targetText))
         } catch {
             guard canContinue(operation) else { return }
             cancelWatchdog(for: operation)

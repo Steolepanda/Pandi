@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "magic-the-gathering-zh-hans",
+  "name": "Magic: The Gathering · 简体中文",
+  "version": "1.0.0",
+  "icon": "🃏",
+  "description": "万智牌简体中文学习：牌张、法术力、区域、回合与常见关键字。English–Simplified Chinese vocabulary with bilingual explanations.",
+  "supportedSourceLanguages": [
+    "en",
+    "zh-Hans"
+  ],
+  "targetLanguage": "zh-Hans",
+  "baseModuleID": "general"
+}
+

@@ -9,7 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
     private var shortcutManager: ShortcutManager?
     private var coordinator: InspectionCoordinator?
-    private let copyHUD = CopyConfirmationHUD()
+    private let hud = StatusHUD()
     private var subscriptions: Set<AnyCancellable> = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -20,8 +20,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let coordinator = InspectionCoordinator()
         self.coordinator = coordinator
         createInspectorWindow(for: coordinator)
+        if coordinator.settings.showsInspectorAtLaunch(isAccessibilityTrusted: coordinator.isAccessibilityTrusted) {
+            showInspector()
+        }
+        coordinator.settings.hasLaunchedBefore = true
 
-        let shortcutManager = ShortcutManager { [weak coordinator] command in
+        let shortcutManager = ShortcutManager(
+            definitions: ShortcutDefinition.definitions(learnUnderCursor: coordinator.settings.learnUnderCursorShortcut)
+        ) { [weak coordinator] command in
             coordinator?.perform(command)
         }
         self.shortcutManager = shortcutManager
@@ -38,13 +44,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.rebuildMenuBar() }
             .store(in: &subscriptions)
-        coordinator.copiedText
-            .sink { [weak self] event in self?.copyHUD.show(text: event.text, region: event.region) }
+        coordinator.notices
+            .sink { [weak self] notice in self?.hud.show(notice) }
             .store(in: &subscriptions)
+        coordinator.settings.$learnUnderCursorShortcut
+            .dropFirst()
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] choice in self?.moveLearnUnderCursor(to: choice) }
+            .store(in: &subscriptions)
+    }
+
+    private func moveLearnUnderCursor(to choice: LearnUnderCursorShortcut) {
+        guard let shortcutManager, let coordinator else { return }
+        shortcutManager.replace(with: choice.definition)
+        coordinator.setShortcutStates(shortcutManager.states)
+        rebuildMenuBar()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         false
+    }
+
+    /// Opening Pandi again while it runs (Finder, Spotlight) shows the
+    /// inspector, since a menu-bar utility has no other window to bring back.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        showInspector()
+        return false
     }
 
     private func createInspectorWindow(for coordinator: InspectionCoordinator) {
@@ -59,7 +85,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         window.isReleasedWhenClosed = false
         window.contentViewController = NSHostingController(rootView: view)
         window.center()
-        window.makeKeyAndOrderFront(nil)
         self.window = window
     }
 
@@ -118,13 +143,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         switch command {
         case .learnUnderCursor:
             item.keyEquivalent = " "
-            item.keyEquivalentModifierMask = [.option]
+            switch coordinator?.settings.learnUnderCursorShortcut ?? .optionSpace {
+            case .optionSpace: item.keyEquivalentModifierMask = [.option]
+            case .controlOptionSpace: item.keyEquivalentModifierMask = [.control, .option]
+            case .shiftOptionSpace: item.keyEquivalentModifierMask = [.shift, .option]
+            }
         case .learnSelection:
             item.keyEquivalent = "1"
             item.keyEquivalentModifierMask = [.command, .shift]
         case .captureText:
             item.keyEquivalent = "2"
             item.keyEquivalentModifierMask = [.command, .shift]
+        case .learnClipboard:
+            break
         }
     }
 

@@ -96,33 +96,217 @@ struct LanguageDetector: Sendable {
     }
 }
 
+/// Deterministic Mandarin readings for captured text.
+///
+/// `CFStringTransform` reads every character on its own, which is wrong for
+/// polyphonic characters in common words: 音乐 came out as "yīn lè" and 调制
+/// (modulation) as "diào zhì". The system's Chinese word segmentation
+/// (`CFStringTokenizer`) reads whole words instead ("yīnyuè", "tiáozhì"), so
+/// it supplies the readings and the transform is only a per-character
+/// fallback. Simplified and Traditional text use their own dictionaries.
 struct PinyinTransliterator: Sendable {
     var maximumBreakdownCharacters = 16
 
-    /// Mandarin reading with tone marks. Non-Han text is kept unchanged.
+    /// Mandarin reading with tone marks, written word by word as in standard
+    /// pinyin ("yīnyuè zhìzuò", "xī'ān"). Non-Han text is kept unchanged.
     func pinyin(for text: String) -> String? {
         guard HanText.containsHan(text) else { return nil }
-        return transliterate(text)
+        var output = ""
+        var previousWasWord = false
+        for segment in segments(of: text) {
+            switch segment {
+            case let .word(word):
+                if previousWasWord { output += " " }
+                output += word.syllables.map(Self.joinedWord) ?? word.reading ?? word.text
+                previousWasWord = true
+            case let .gap(gap):
+                output += gap.map { Self.latinPunctuation[$0] ?? String($0) }.joined()
+                previousWasWord = false
+            }
+        }
+        return Self.normalizedSpacing(output)
     }
 
-    /// Unique Han characters in reading order with their isolated reading.
-    /// Polyphonic characters may differ from the contextual reading above.
+    /// Unique Han characters in reading order. Each reading is the one the
+    /// character has in its word (行 háng in 银行); when that differs from the
+    /// character on its own, the word and the isolated reading are kept too.
+    /// A repeated character keeps the reading of its first occurrence.
     func breakdown(for text: String) -> [CharacterReading] {
         var seen = Set<Character>()
         var readings: [CharacterReading] = []
-        for character in text where character.unicodeScalars.allSatisfy(HanText.isHan) && !seen.contains(character) {
-            seen.insert(character)
-            guard let reading = transliterate(String(character)) else { continue }
-            readings.append(CharacterReading(character: String(character), pinyin: reading))
-            if readings.count == maximumBreakdownCharacters { break }
+        for case let .word(word) in segments(of: text) where word.reading != nil {
+            let characters = Array(word.text)
+            for (index, character) in characters.enumerated()
+            where character.unicodeScalars.allSatisfy(HanText.isHan) && !seen.contains(character) {
+                let alone = transliterate(String(character))
+                guard let reading = word.syllables?[index] ?? alone else { continue }
+                seen.insert(character)
+                var result = CharacterReading(character: String(character), pinyin: reading)
+                if characters.count > 1, let alone, alone != reading {
+                    result.word = word.text
+                    result.isolatedPinyin = alone
+                }
+                readings.append(result)
+                if readings.count == maximumBreakdownCharacters { return readings }
+            }
         }
         return readings
+    }
+
+    private struct Word {
+        let text: String
+        /// Pinyin for a Han word; nil for other text.
+        let reading: String?
+        /// One syllable per character, when the word is all Han and its
+        /// reading could be split; otherwise nil.
+        let syllables: [String]?
+    }
+
+    private enum Segment {
+        case word(Word)
+        /// Spaces and punctuation between words.
+        case gap(String)
+    }
+
+    private func segments(of text: String) -> [Segment] {
+        let string = text as NSString
+        let variant = HanVariant.detect(in: text) == HanVariant.traditional ? HanVariant.traditional : HanVariant.simplified
+        guard let tokenizer = CFStringTokenizerCreate(
+            nil, text as CFString, CFRange(location: 0, length: string.length),
+            kCFStringTokenizerUnitWord, Locale(identifier: variant) as CFLocale
+        ) else {
+            return [.word(Word(text: text, reading: transliterate(text), syllables: nil))]
+        }
+        var segments: [Segment] = []
+        var cursor = 0
+        while !CFStringTokenizerAdvanceToNextToken(tokenizer).isEmpty {
+            let range = CFStringTokenizerGetCurrentTokenRange(tokenizer)
+            guard range.location != kCFNotFound, range.location >= cursor, range.length > 0 else { continue }
+            if range.location > cursor {
+                segments.append(.gap(string.substring(with: NSRange(location: cursor, length: range.location - cursor))))
+            }
+            let token = string.substring(with: NSRange(location: range.location, length: range.length))
+            if HanText.containsHan(token) {
+                let transcription = CFStringTokenizerCopyCurrentTokenAttribute(
+                    tokenizer, kCFStringTokenizerAttributeLatinTranscription
+                ) as? String
+                let reading = transcription.flatMap { $0.isEmpty ? nil : Self.normalizedTranscription($0) }
+                    ?? transliterate(token)
+                segments.append(.word(Word(text: token, reading: reading, syllables: reading.flatMap { syllables(of: token, reading: $0) })))
+            } else {
+                segments.append(.word(Word(text: token, reading: nil, syllables: nil)))
+            }
+            cursor = range.location + range.length
+        }
+        if cursor < string.length {
+            segments.append(.gap(string.substring(from: cursor)))
+        }
+        return segments
+    }
+
+    private func syllables(of word: String, reading: String) -> [String]? {
+        let characters = Array(word)
+        guard characters.allSatisfy({ $0.unicodeScalars.allSatisfy(HanText.isHan) }) else { return nil }
+        if characters.count == 1 { return [reading] }
+        return Self.split(reading, guidedBy: characters.map { transliterate(String($0)) })
     }
 
     private func transliterate(_ text: String) -> String? {
         let mutable = NSMutableString(string: text)
         guard CFStringTransform(mutable, nil, kCFStringTransformMandarinLatin, false) else { return nil }
         return (mutable as String).trimmingCharacters(in: .whitespaces)
+    }
+
+    /// The tokenizer writes ü as "v" with the tone as a combining mark
+    /// ("lv̀" for 滤). The "v" and its mark form one `Character`, so the
+    /// replacement works on scalars before composing "lǜ".
+    static func normalizedTranscription(_ transcription: String) -> String {
+        var scalars = String.UnicodeScalarView()
+        for scalar in transcription.unicodeScalars {
+            switch scalar {
+            case "v": scalars.append("ü")
+            case "V": scalars.append("Ü")
+            default: scalars.append(scalar)
+            }
+        }
+        return String(scalars).precomposedStringWithCanonicalMapping
+    }
+
+    /// Splits a word's reading ("yínháng") into one syllable per character,
+    /// guided by each character's isolated reading (yín, xíng). Matching runs
+    /// from both ends, ignoring tones, so exactly one polyphonic character
+    /// can take the remainder ("háng"). Anything less certain returns nil and
+    /// the caller falls back to isolated readings.
+    static func split(_ reading: String, guidedBy isolated: [String?]) -> [String]? {
+        let separators: Set<Character> = [" ", "'", "’", "-"]
+        let toned = Array(reading).filter { !separators.contains($0) }
+        let folded = toned.map(fold)
+        var expected: [[Character]] = []
+        for syllable in isolated {
+            guard let syllable else { return nil }
+            let characters = Array(syllable).filter { !separators.contains($0) }.map(fold)
+            guard !characters.isEmpty else { return nil }
+            expected.append(characters)
+        }
+
+        var result = [String?](repeating: nil, count: expected.count)
+        var left = 0
+        var start = 0
+        while left < expected.count, folded[start...].starts(with: expected[left]) {
+            result[left] = String(toned[start..<(start + expected[left].count)])
+            start += expected[left].count
+            left += 1
+        }
+        var right = expected.count - 1
+        var end = folded.count
+        while right >= left, end - expected[right].count >= start,
+              folded[(end - expected[right].count)..<end].elementsEqual(expected[right]) {
+            result[right] = String(toned[(end - expected[right].count)..<end])
+            end -= expected[right].count
+            right -= 1
+        }
+        if left > right {
+            guard start == end else { return nil }
+        } else if left == right, start < end {
+            result[left] = String(toned[start..<end])
+        } else {
+            return nil
+        }
+        return result.compactMap { $0 }
+    }
+
+    /// Joins a word's syllables, separating a syllable that starts with a, o,
+    /// or e with an apostrophe as standard pinyin does ("xī'ān", "dì'èr").
+    static func joinedWord(_ syllables: [String]) -> String {
+        syllables.enumerated().map { index, syllable in
+            guard index > 0, let first = syllable.first, ["a", "o", "e"].contains(fold(first)) else { return syllable }
+            return "'" + syllable
+        }.joined()
+    }
+
+    private static func fold(_ character: Character) -> Character {
+        let folded = String(character).folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US_POSIX"))
+        return folded.count == 1 ? Character(folded) : character
+    }
+
+    private static let latinPunctuation: [Character: String] = [
+        "，": ", ", "、": ", ", "。": ". ", "；": "; ", "：": ": ", "！": "! ", "？": "? ",
+        "（": " (", "）": ") ", "“": "\"", "”": "\"", "‘": "'", "’": "'", "《": "«", "》": "»",
+        "【": "[", "】": "]", "\u{3000}": " ",
+    ]
+
+    /// Collapses repeated spaces, removes spaces before closing punctuation,
+    /// and trims each line. Line breaks from multi-line captures are kept.
+    private static func normalizedSpacing(_ text: String) -> String {
+        text.split(separator: "\n", omittingEmptySubsequences: false).map { line in
+            var result = ""
+            for character in line {
+                if character == " ", result.last == " " { continue }
+                if [",", ".", ";", ":", "!", "?", ")"].contains(character), result.last == " " { result.removeLast() }
+                result.append(character)
+            }
+            return result.trimmingCharacters(in: .whitespaces)
+        }.joined(separator: "\n")
     }
 }
 

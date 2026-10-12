@@ -592,6 +592,52 @@ final class PandiLogicTests: XCTestCase {
         XCTAssertFalse(restored.showTextSniperConfirmation)
     }
 
+    func testLearnUnderCursorShortcutChoicePersistsAndFallsBack() {
+        let suiteName = "PandiTests-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let settings = PandiSettings(defaults: defaults)
+        XCTAssertEqual(settings.learnUnderCursorShortcut, .optionSpace)
+        settings.learnUnderCursorShortcut = .shiftOptionSpace
+        XCTAssertEqual(PandiSettings(defaults: defaults).learnUnderCursorShortcut, .shiftOptionSpace)
+
+        defaults.set("hyperSpace", forKey: "Pandi.settings.learnUnderCursorShortcut")
+        XCTAssertEqual(PandiSettings(defaults: defaults).learnUnderCursorShortcut, .optionSpace)
+    }
+
+    func testLearnUnderCursorChoicesMoveOnlyThatShortcut() {
+        let modifiers = LearnUnderCursorShortcut.allCases.map(\.carbonModifiers)
+        XCTAssertEqual(Set(modifiers).count, modifiers.count)
+        XCTAssertFalse(modifiers.contains(UInt32(controlKey)), "Control–Space switches input sources")
+        XCTAssertTrue(LearnUnderCursorShortcut.allCases.allSatisfy { $0.definition.keyCode == UInt32(kVK_Space) })
+        XCTAssertEqual(
+            LearnUnderCursorShortcut.optionSpace.definition.modifiers,
+            ShortcutDefinition.defaults.first { $0.command == .learnUnderCursor }?.modifiers
+        )
+
+        let moved = ShortcutDefinition.definitions(learnUnderCursor: .controlOptionSpace)
+        XCTAssertEqual(moved.map(\.command), ShortcutDefinition.defaults.map(\.command))
+        XCTAssertEqual(moved.first { $0.command == .learnUnderCursor }?.label, "Control–Option–Space")
+        XCTAssertEqual(moved.first { $0.command == .learnUnderCursor }?.modifiers, UInt32(controlKey | optionKey))
+        XCTAssertEqual(moved.first { $0.command == .captureText }?.keyCode, UInt32(kVK_ANSI_2))
+        XCTAssertEqual(Set(moved.map(\.identifier)).count, moved.count)
+    }
+
+    func testInspectorOpensOnFirstLaunchOrWithoutAccessibility() {
+        let suiteName = "PandiTests-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let settings = PandiSettings(defaults: defaults)
+        XCTAssertTrue(settings.showsInspectorAtLaunch(isAccessibilityTrusted: true), "First launch explains permissions")
+        settings.hasLaunchedBefore = true
+
+        let relaunched = PandiSettings(defaults: defaults)
+        XCTAssertFalse(relaunched.showsInspectorAtLaunch(isAccessibilityTrusted: true), "Later launches start in the menu bar")
+        XCTAssertTrue(relaunched.showsInspectorAtLaunch(isAccessibilityTrusted: false), "Shortcuts cannot work without Accessibility")
+    }
+
     private func observation(_ text: String, _ bounds: CGRect, confidence: Float = 0.95) -> OCRTextObservation {
         OCRTextObservation(text: text, confidence: confidence, boundingBox: bounds, normalizedCaptureBox: bounds)
     }
@@ -659,5 +705,7 @@ final class PandiLogicTests: XCTestCase {
             guard !normalized.isEmpty else { throw CaptureError.clipboardEmpty }
             lastText = normalized
         }
+
+        func text() -> String? { lastText }
     }
 }

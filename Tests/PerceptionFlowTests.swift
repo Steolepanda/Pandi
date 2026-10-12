@@ -46,6 +46,23 @@ final class PerceptionFlowTests: XCTestCase {
         XCTAssertEqual(fakes.capture.requestedRegions, [DisplayValueResolver().microOCRRegion(for: CGRect(x: 100, y: 100, width: 40, height: 40))])
     }
 
+    func testPandisOwnWindowsAreNeverReadThroughOCR() async {
+        // The learning card is a SwiftUI panel: pointing at its padding yields
+        // a generic group, which would otherwise fall back to cursor OCR.
+        let fakes = Fakes(snapshot: snapshot(role: "AXGroup"))
+        fakes.ocr.observations = [observation("Hidden behind the card", CGRect(x: 420, y: 370, width: 160, height: 16))]
+        let resolver = CursorContextResolver(accessibility: fakes.accessibility, capture: fakes.capture, ocr: fakes.ocr, ownProcessID: 42)
+        let result = await resolver.resolve(at: pointer)
+
+        XCTAssertNil(result.context.primaryText)
+        XCTAssertTrue(fakes.capture.requestedRegions.isEmpty)
+        XCTAssertEqual(fakes.ocr.callCount, 0)
+
+        let ownLabel = Fakes(snapshot: snapshot(role: "AXStaticText", value: "调制"))
+        let labelResult = await CursorContextResolver(accessibility: ownLabel.accessibility, capture: ownLabel.capture, ocr: ownLabel.ocr, ownProcessID: 42).resolve(at: pointer)
+        XCTAssertEqual(labelResult.context.primaryText, "调制", "Text in Pandi's own card can still be learned through Accessibility")
+    }
+
     func testMissingScreenRecordingReturnsLowConfidenceAXResult() async {
         let fakes = Fakes(snapshot: snapshot(role: "AXGroup"))
         fakes.capture.permitted = false

@@ -1,0 +1,2973 @@
+[
+  {
+    "id": "mtg-magic-the-gathering",
+    "term": "Magic: The Gathering",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "万智牌"
+      }
+    ],
+    "definition": "A card game about spells and creatures.",
+    "domainDefinition": "以咒语与生物进行对战的卡牌游戏。 A card game about spells and creatures.",
+    "aliases": [
+      "MTG",
+      "Magic the Gathering",
+      "Magic：The Gathering"
+    ],
+    "tags": [
+      "basics"
+    ]
+  },
+  {
+    "id": "mtg-player",
+    "term": "Player",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "牌手"
+      }
+    ],
+    "definition": "A participant in the game.",
+    "domainDefinition": "参与对局的人。 A participant in the game.",
+    "aliases": [
+      "Players"
+    ],
+    "tags": [
+      "basics"
+    ]
+  },
+  {
+    "id": "mtg-opponent",
+    "term": "Opponent",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "对手"
+      }
+    ],
+    "definition": "A player you compete against.",
+    "domainDefinition": "与你对抗的牌手。 A player you compete against.",
+    "aliases": [
+      "Opponents"
+    ],
+    "tags": [
+      "basics"
+    ]
+  },
+  {
+    "id": "mtg-owner",
+    "term": "Owner",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "拥有者"
+      }
+    ],
+    "definition": "The player whose deck contained the card at game start.",
+    "domainDefinition": "开局时套牌包含该牌的牌手。 The player whose deck contained the card at game start.",
+    "aliases": [
+      "Owners"
+    ],
+    "tags": [
+      "basics"
+    ]
+  },
+  {
+    "id": "mtg-controller",
+    "term": "Controller",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "操控者"
+      }
+    ],
+    "definition": "The player currently controlling a game object.",
+    "domainDefinition": "目前操控某游戏物件的牌手。 The player currently controlling a game object.",
+    "aliases": [
+      "Controllers"
+    ],
+    "tags": [
+      "basics"
+    ]
+  },
+  {
+    "id": "mtg-control",
+    "term": "Control",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "操控"
+      }
+    ],
+    "definition": "Authority to make decisions for an object.",
+    "domainDefinition": "对某物件作决定的权力。 Authority to make decisions for an object.",
+    "aliases": [
+      "Controls",
+      "Controlled",
+      "Controlling"
+    ],
+    "tags": [
+      "basics"
+    ]
+  },
+  {
+    "id": "mtg-deck",
+    "term": "Deck",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "套牌"
+      }
+    ],
+    "definition": "The cards assembled to play a game.",
+    "domainDefinition": "用来进行对局的牌张组合。 The cards assembled to play a game.",
+    "aliases": [
+      "Decks"
+    ],
+    "tags": [
+      "basics"
+    ]
+  },
+  {
+    "id": "mtg-sideboard",
+    "term": "Sideboard",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "备牌"
+      }
+    ],
+    "definition": "Cards available for changes between games, as the format allows.",
+    "domainDefinition": "依赛制规则可在局间替换使用的牌。 Cards available for changes between games, as the format allows.",
+    "aliases": [
+      "Sideboards"
+    ],
+    "tags": [
+      "basics"
+    ]
+  },
+  {
+    "id": "mtg-mulligan",
+    "term": "Mulligan",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "再调度"
+      }
+    ],
+    "definition": "Replace an opening hand before play begins.",
+    "domainDefinition": "开局前重新取得起始手牌的程序。 Replace an opening hand before play begins.",
+    "aliases": [
+      "Mulligans"
+    ],
+    "tags": [
+      "basics"
+    ]
+  },
+  {
+    "id": "mtg-life-total",
+    "term": "Life total",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "总生命"
+      }
+    ],
+    "definition": "A player's current life count.",
+    "domainDefinition": "牌手目前拥有的生命点数。 A player's current life count.",
+    "aliases": [
+      "Life totals",
+      "Life points",
+      "生命值"
+    ],
+    "tags": [
+      "basics"
+    ]
+  },
+  {
+    "id": "mtg-gain-life",
+    "term": "Gain life",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "获得生命"
+      }
+    ],
+    "definition": "Increase a player's life total.",
+    "domainDefinition": "增加牌手的总生命。 Increase a player's life total.",
+    "aliases": [
+      "Gains life",
+      "Gain 1 life",
+      "Gain 2 life",
+      "Gain 3 life",
+      "获得1点生命",
+      "获得2点生命",
+      "获得3点生命",
+      "获得一点生命",
+      "获得两点生命",
+      "获得三点生命"
+    ],
+    "tags": [
+      "basics"
+    ]
+  },
+  {
+    "id": "mtg-lose-life",
+    "term": "Lose life",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "失去生命"
+      }
+    ],
+    "definition": "Reduce life; life loss is not always damage.",
+    "domainDefinition": "减少总生命；失去生命不一定是伤害。 Reduce life; life loss is not always damage.",
+    "aliases": [
+      "Loses life",
+      "Lose 1 life",
+      "Lose 2 life",
+      "Lose 3 life",
+      "失去1点生命",
+      "失去2点生命",
+      "失去3点生命",
+      "失去一点生命",
+      "失去两点生命",
+      "失去三点生命"
+    ],
+    "tags": [
+      "basics"
+    ]
+  },
+  {
+    "id": "mtg-card",
+    "term": "Card",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "牌张"
+      }
+    ],
+    "definition": "A physical or digital card used in play.",
+    "domainDefinition": "对局中使用的实体或数字牌。 A physical or digital card used in play.",
+    "aliases": [
+      "Cards"
+    ],
+    "tags": [
+      "basics"
+    ]
+  },
+  {
+    "id": "mtg-permanent",
+    "term": "Permanent",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "永久物"
+      }
+    ],
+    "definition": "A card or token on the battlefield.",
+    "domainDefinition": "战场上的牌或衍生物。 A card or token on the battlefield.",
+    "aliases": [
+      "Permanents"
+    ],
+    "tags": [
+      "card-types"
+    ]
+  },
+  {
+    "id": "mtg-spell",
+    "term": "Spell",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "咒语"
+      }
+    ],
+    "definition": "A card or spell copy on the stack.",
+    "domainDefinition": "堆叠上的牌或咒语复制品。 A card or spell copy on the stack.",
+    "aliases": [
+      "Spells"
+    ],
+    "tags": [
+      "card-types"
+    ]
+  },
+  {
+    "id": "mtg-creature",
+    "term": "Creature",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "生物"
+      }
+    ],
+    "definition": "A permanent type that can attack and block.",
+    "domainDefinition": "可以攻击与阻挡的永久物类别。 A permanent type that can attack and block.",
+    "aliases": [
+      "Creatures"
+    ],
+    "tags": [
+      "card-types"
+    ]
+  },
+  {
+    "id": "mtg-artifact",
+    "term": "Artifact",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "神器"
+      }
+    ],
+    "definition": "A permanent type representing crafted objects.",
+    "domainDefinition": "通常代表人造物品的永久物类别。 A permanent type representing crafted objects.",
+    "aliases": [
+      "Artifacts"
+    ],
+    "tags": [
+      "card-types"
+    ]
+  },
+  {
+    "id": "mtg-enchantment",
+    "term": "Enchantment",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "结界"
+      }
+    ],
+    "definition": "A permanent type often providing ongoing effects.",
+    "domainDefinition": "常带来持续效应的永久物类别。 A permanent type often providing ongoing effects.",
+    "aliases": [
+      "Enchantments"
+    ],
+    "tags": [
+      "card-types"
+    ]
+  },
+  {
+    "id": "mtg-instant",
+    "term": "Instant",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "瞬间"
+      }
+    ],
+    "definition": "A spell type usually cast whenever you have priority.",
+    "domainDefinition": "通常在你有优先权时便可施放的咒语类别。 A spell type usually cast whenever you have priority.",
+    "aliases": [
+      "Instants"
+    ],
+    "tags": [
+      "card-types"
+    ]
+  },
+  {
+    "id": "mtg-sorcery",
+    "term": "Sorcery",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "法术"
+      }
+    ],
+    "definition": "Usually cast during your main phase with an empty stack.",
+    "domainDefinition": "通常在自己行动阶段且堆叠为空时施放。 Usually cast during your main phase with an empty stack.",
+    "aliases": [
+      "Sorceries"
+    ],
+    "tags": [
+      "card-types"
+    ]
+  },
+  {
+    "id": "mtg-land",
+    "term": "Land",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "地"
+      }
+    ],
+    "definition": "A permanent type played rather than cast.",
+    "domainDefinition": "以使用而非施放的方式进场的永久物类别。 A permanent type played rather than cast.",
+    "aliases": [
+      "Lands",
+      "地牌"
+    ],
+    "tags": [
+      "card-types"
+    ]
+  },
+  {
+    "id": "mtg-basic-land",
+    "term": "Basic land",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "基本地"
+      }
+    ],
+    "definition": "A land with the basic supertype.",
+    "domainDefinition": "具有基本超类别的地。 A land with the basic supertype.",
+    "aliases": [
+      "Basic lands"
+    ],
+    "tags": [
+      "card-types"
+    ]
+  },
+  {
+    "id": "mtg-nonbasic-land",
+    "term": "Nonbasic land",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "非基本地"
+      }
+    ],
+    "definition": "A land without the basic supertype.",
+    "domainDefinition": "没有基本超类别的地。 A land without the basic supertype.",
+    "aliases": [
+      "Nonbasic lands",
+      "Non-basic land",
+      "Non-basic lands"
+    ],
+    "tags": [
+      "card-types"
+    ]
+  },
+  {
+    "id": "mtg-planeswalker",
+    "term": "Planeswalker",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "鹏洛客"
+      }
+    ],
+    "definition": "A permanent type with loyalty abilities.",
+    "domainDefinition": "具有忠诚异能的永久物类别。 A permanent type with loyalty abilities.",
+    "aliases": [
+      "Planeswalkers"
+    ],
+    "tags": [
+      "card-types"
+    ]
+  },
+  {
+    "id": "mtg-aura",
+    "term": "Aura",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "灵气"
+      }
+    ],
+    "definition": "An enchantment subtype attached to what it can enchant.",
+    "domainDefinition": "贴附于符合结附条件之物件的结界副类别。 An enchantment subtype attached to what it can enchant.",
+    "aliases": [
+      "Auras"
+    ],
+    "tags": [
+      "card-types"
+    ]
+  },
+  {
+    "id": "mtg-equipment",
+    "term": "Equipment",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "武具"
+      }
+    ],
+    "definition": "An artifact subtype that can be attached to a creature.",
+    "domainDefinition": "能够贴附于生物的神器副类别。 An artifact subtype that can be attached to a creature.",
+    "aliases": [],
+    "tags": [
+      "card-types"
+    ]
+  },
+  {
+    "id": "mtg-legendary",
+    "term": "Legendary",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "传奇"
+      }
+    ],
+    "definition": "A supertype subject to the legend rule.",
+    "domainDefinition": "受传奇规则约束的超类别。 A supertype subject to the legend rule.",
+    "aliases": [],
+    "tags": [
+      "card-types"
+    ]
+  },
+  {
+    "id": "mtg-token",
+    "term": "Token",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "衍生物"
+      }
+    ],
+    "definition": "An object created by an effect, usually on the battlefield.",
+    "domainDefinition": "由效应派出的物件，通常出现在战场上。 An object created by an effect, usually on the battlefield.",
+    "aliases": [
+      "Tokens"
+    ],
+    "tags": [
+      "card-types"
+    ]
+  },
+  {
+    "id": "mtg-type-line",
+    "term": "Type line",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "类别栏"
+      }
+    ],
+    "definition": "The line listing a card's types and subtypes.",
+    "domainDefinition": "列出牌张类别等信息的一栏。 The line listing a card's types and subtypes.",
+    "aliases": [
+      "Type lines"
+    ],
+    "tags": [
+      "card-types"
+    ]
+  },
+  {
+    "id": "mtg-card-type",
+    "term": "Card type",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "牌张类别"
+      }
+    ],
+    "definition": "A category such as creature, instant, or land.",
+    "domainDefinition": "生物、瞬间、地等牌张分类。 A category such as creature, instant, or land.",
+    "aliases": [
+      "Card types",
+      "牌的类别"
+    ],
+    "tags": [
+      "card-types"
+    ]
+  },
+  {
+    "id": "mtg-subtype",
+    "term": "Subtype",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "副类别"
+      }
+    ],
+    "definition": "A further category such as Elf, Aura, or Equipment.",
+    "domainDefinition": "如妖精、灵气、武具等进一步分类。 A further category such as Elf, Aura, or Equipment.",
+    "aliases": [
+      "Subtypes"
+    ],
+    "tags": [
+      "card-types"
+    ]
+  },
+  {
+    "id": "mtg-supertype",
+    "term": "Supertype",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "超类别"
+      }
+    ],
+    "definition": "A designation such as basic, legendary, or snow.",
+    "domainDefinition": "如基本、传奇、雪境等分类。 A designation such as basic, legendary, or snow.",
+    "aliases": [
+      "Supertypes"
+    ],
+    "tags": [
+      "card-types"
+    ]
+  },
+  {
+    "id": "mtg-power",
+    "term": "Power",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "力量"
+      }
+    ],
+    "definition": "A creature's combat damage value, normally the first number.",
+    "domainDefinition": "生物通常造成的战斗伤害数值，即第一个数字。 A creature's combat damage value, normally the first number.",
+    "aliases": [],
+    "tags": [
+      "characteristics"
+    ]
+  },
+  {
+    "id": "mtg-toughness",
+    "term": "Toughness",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "防御力"
+      }
+    ],
+    "definition": "The second creature stat, used to assess lethal damage.",
+    "domainDefinition": "生物的第二个数值，用于判断致命伤害。 The second creature stat, used to assess lethal damage.",
+    "aliases": [],
+    "tags": [
+      "characteristics"
+    ]
+  },
+  {
+    "id": "mtg-loyalty",
+    "term": "Loyalty",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "忠诚"
+      }
+    ],
+    "definition": "A planeswalker's loyalty counter count.",
+    "domainDefinition": "鹏洛客上的忠诚指示物数量。 A planeswalker's loyalty counter count.",
+    "aliases": [
+      "忠诚度"
+    ],
+    "tags": [
+      "characteristics"
+    ]
+  },
+  {
+    "id": "mtg-counter-marker",
+    "term": "Counter",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "指示物"
+      }
+    ],
+    "definition": "A marker on an object or player; distinct from countering a spell.",
+    "domainDefinition": "放在物件或牌手上的标记，与反击咒语不同。 A marker on an object or player; distinct from countering a spell.",
+    "aliases": [
+      "Counters"
+    ],
+    "tags": [
+      "characteristics"
+    ]
+  },
+  {
+    "id": "mtg-plus-one-counter",
+    "term": "+1/+1 counter",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "+1/+1指示物"
+      }
+    ],
+    "definition": "A counter adding one power and one toughness.",
+    "domainDefinition": "令生物的力量与防御力各加一的指示物。 A counter adding one power and one toughness.",
+    "aliases": [
+      "+1/+1 counters",
+      "+1/+1 指示物"
+    ],
+    "tags": [
+      "characteristics"
+    ]
+  },
+  {
+    "id": "mtg-minus-one-counter",
+    "term": "-1/-1 counter",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "-1/-1指示物"
+      }
+    ],
+    "definition": "A counter reducing power and toughness by one each.",
+    "domainDefinition": "令生物的力量与防御力各减一的指示物。 A counter reducing power and toughness by one each.",
+    "aliases": [
+      "-1/-1 counters",
+      "-1/-1 指示物"
+    ],
+    "tags": [
+      "characteristics"
+    ]
+  },
+  {
+    "id": "mtg-mana",
+    "term": "Mana",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "法术力"
+      }
+    ],
+    "definition": "A resource spent to pay costs.",
+    "domainDefinition": "用来支付费用的资源。 A resource spent to pay costs.",
+    "aliases": [],
+    "tags": [
+      "mana"
+    ]
+  },
+  {
+    "id": "mtg-mana-cost",
+    "term": "Mana cost",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "法术力费用"
+      }
+    ],
+    "definition": "The mana symbols specifying a card's cost.",
+    "domainDefinition": "表示牌张费用的法术力符号。 The mana symbols specifying a card's cost.",
+    "aliases": [
+      "Mana costs"
+    ],
+    "tags": [
+      "mana"
+    ]
+  },
+  {
+    "id": "mtg-mana-value",
+    "term": "Mana value",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "法术力值"
+      }
+    ],
+    "definition": "A number derived from a mana cost, ignoring color.",
+    "domainDefinition": "依据法术力费用计算、不考虑颜色的数值。 A number derived from a mana cost, ignoring color.",
+    "aliases": [
+      "Converted mana cost",
+      "CMC",
+      "总法术力费用"
+    ],
+    "tags": [
+      "mana"
+    ]
+  },
+  {
+    "id": "mtg-mana-pool",
+    "term": "Mana pool",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "法术力池"
+      }
+    ],
+    "definition": "The unspent mana currently available to a player.",
+    "domainDefinition": "牌手目前尚未使用的法术力。 The unspent mana currently available to a player.",
+    "aliases": [
+      "Mana pools"
+    ],
+    "tags": [
+      "mana"
+    ]
+  },
+  {
+    "id": "mtg-mana-ability",
+    "term": "Mana ability",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "法术力异能"
+      }
+    ],
+    "definition": "An ability meeting special mana rules that resolves without the stack.",
+    "domainDefinition": "符合特定规则、无需堆叠便可结算的产法术力异能。 An ability meeting special mana rules that resolves without the stack.",
+    "aliases": [
+      "Mana abilities"
+    ],
+    "tags": [
+      "mana"
+    ]
+  },
+  {
+    "id": "mtg-generic-mana",
+    "term": "Generic mana",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "一般法术力"
+      }
+    ],
+    "definition": "A cost payable with mana of any type.",
+    "domainDefinition": "可用任意种类法术力支付的费用要求。 A cost payable with mana of any type.",
+    "aliases": [
+      "Generic mana cost"
+    ],
+    "tags": [
+      "mana"
+    ]
+  },
+  {
+    "id": "mtg-colorless",
+    "term": "Colorless",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "无色"
+      }
+    ],
+    "definition": "Having none of the five colors; not itself a color.",
+    "domainDefinition": "不具有五种颜色中的任何一种；无色不是颜色。 Having none of the five colors; not itself a color.",
+    "aliases": [],
+    "tags": [
+      "mana"
+    ]
+  },
+  {
+    "id": "mtg-white",
+    "term": "White",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "白色"
+      }
+    ],
+    "definition": "One of the five colors; represented by W.",
+    "domainDefinition": "五种颜色之一，以W表示。 One of the five colors; represented by W.",
+    "aliases": [
+      "White mana"
+    ],
+    "tags": [
+      "mana"
+    ]
+  },
+  {
+    "id": "mtg-blue",
+    "term": "Blue",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "蓝色"
+      }
+    ],
+    "definition": "One of the five colors; represented by U.",
+    "domainDefinition": "五种颜色之一，以U表示。 One of the five colors; represented by U.",
+    "aliases": [
+      "Blue mana"
+    ],
+    "tags": [
+      "mana"
+    ]
+  },
+  {
+    "id": "mtg-black",
+    "term": "Black",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "黑色"
+      }
+    ],
+    "definition": "One of the five colors; represented by B.",
+    "domainDefinition": "五种颜色之一，以B表示。 One of the five colors; represented by B.",
+    "aliases": [
+      "Black mana"
+    ],
+    "tags": [
+      "mana"
+    ]
+  },
+  {
+    "id": "mtg-red",
+    "term": "Red",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "红色"
+      }
+    ],
+    "definition": "One of the five colors; represented by R.",
+    "domainDefinition": "五种颜色之一，以R表示。 One of the five colors; represented by R.",
+    "aliases": [
+      "Red mana"
+    ],
+    "tags": [
+      "mana"
+    ]
+  },
+  {
+    "id": "mtg-green",
+    "term": "Green",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "绿色"
+      }
+    ],
+    "definition": "One of the five colors; represented by G.",
+    "domainDefinition": "五种颜色之一，以G表示。 One of the five colors; represented by G.",
+    "aliases": [
+      "Green mana"
+    ],
+    "tags": [
+      "mana"
+    ]
+  },
+  {
+    "id": "mtg-plains",
+    "term": "Plains",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "平原"
+      }
+    ],
+    "definition": "A basic land type granting a white mana ability.",
+    "domainDefinition": "赋予产白色法术力异能的基本地类别。 A basic land type granting a white mana ability.",
+    "aliases": [],
+    "tags": [
+      "mana"
+    ]
+  },
+  {
+    "id": "mtg-island",
+    "term": "Island",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "海岛"
+      }
+    ],
+    "definition": "A basic land type granting a blue mana ability.",
+    "domainDefinition": "赋予产蓝色法术力异能的基本地类别。 A basic land type granting a blue mana ability.",
+    "aliases": [
+      "Islands"
+    ],
+    "tags": [
+      "mana"
+    ]
+  },
+  {
+    "id": "mtg-swamp",
+    "term": "Swamp",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "沼泽"
+      }
+    ],
+    "definition": "A basic land type granting a black mana ability.",
+    "domainDefinition": "赋予产黑色法术力异能的基本地类别。 A basic land type granting a black mana ability.",
+    "aliases": [
+      "Swamps"
+    ],
+    "tags": [
+      "mana"
+    ]
+  },
+  {
+    "id": "mtg-mountain",
+    "term": "Mountain",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "山脉"
+      }
+    ],
+    "definition": "A basic land type granting a red mana ability.",
+    "domainDefinition": "赋予产红色法术力异能的基本地类别。 A basic land type granting a red mana ability.",
+    "aliases": [
+      "Mountains"
+    ],
+    "tags": [
+      "mana"
+    ]
+  },
+  {
+    "id": "mtg-forest",
+    "term": "Forest",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "树林"
+      }
+    ],
+    "definition": "A basic land type granting a green mana ability.",
+    "domainDefinition": "赋予产绿色法术力异能的基本地类别。 A basic land type granting a green mana ability.",
+    "aliases": [
+      "Forests"
+    ],
+    "tags": [
+      "mana"
+    ]
+  },
+  {
+    "id": "mtg-library",
+    "term": "Library",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "牌库"
+      }
+    ],
+    "definition": "The face-down pile from which you draw.",
+    "domainDefinition": "通常面朝下放置、供你抓牌的区域。 The face-down pile from which you draw.",
+    "aliases": [
+      "Libraries"
+    ],
+    "tags": [
+      "zones"
+    ]
+  },
+  {
+    "id": "mtg-hand",
+    "term": "Hand",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "手牌"
+      }
+    ],
+    "definition": "The cards a player is holding.",
+    "domainDefinition": "牌手目前持有牌张的区域。 The cards a player is holding.",
+    "aliases": [
+      "Hands"
+    ],
+    "tags": [
+      "zones"
+    ]
+  },
+  {
+    "id": "mtg-battlefield",
+    "term": "Battlefield",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "战场"
+      }
+    ],
+    "definition": "The shared zone containing permanents.",
+    "domainDefinition": "永久物所在的共用区域。 The shared zone containing permanents.",
+    "aliases": [],
+    "tags": [
+      "zones"
+    ]
+  },
+  {
+    "id": "mtg-graveyard",
+    "term": "Graveyard",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "坟墓场"
+      }
+    ],
+    "definition": "The zone holding discarded, destroyed, and other spent cards.",
+    "domainDefinition": "存放弃掉、被消灭等牌张的区域。 The zone holding discarded, destroyed, and other spent cards.",
+    "aliases": [
+      "Graveyards"
+    ],
+    "tags": [
+      "zones"
+    ]
+  },
+  {
+    "id": "mtg-stack",
+    "term": "Stack",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "堆叠"
+      }
+    ],
+    "definition": "The zone where spells and abilities wait to resolve.",
+    "domainDefinition": "咒语与异能等待结算的区域。 The zone where spells and abilities wait to resolve.",
+    "aliases": [],
+    "tags": [
+      "zones"
+    ]
+  },
+  {
+    "id": "mtg-exile-zone",
+    "term": "Exile zone",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "放逐区"
+      }
+    ],
+    "definition": "The zone containing exiled cards.",
+    "domainDefinition": "存放被放逐之牌的区域。 The zone containing exiled cards.",
+    "aliases": [],
+    "tags": [
+      "zones"
+    ]
+  },
+  {
+    "id": "mtg-command-zone",
+    "term": "Command zone",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "统帅区"
+      }
+    ],
+    "definition": "A shared zone used for commanders and other special objects.",
+    "domainDefinition": "指挥官等特殊物件使用的共用区域。 A shared zone used for commanders and other special objects.",
+    "aliases": [
+      "Command zones"
+    ],
+    "tags": [
+      "zones"
+    ]
+  },
+  {
+    "id": "mtg-turn",
+    "term": "Turn",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "回合"
+      }
+    ],
+    "definition": "One player's sequence of phases and steps.",
+    "domainDefinition": "一名牌手依序进行各阶段与步骤的过程。 One player's sequence of phases and steps.",
+    "aliases": [
+      "Turns"
+    ],
+    "tags": [
+      "turn-structure"
+    ]
+  },
+  {
+    "id": "mtg-phase",
+    "term": "Phase",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "阶段"
+      }
+    ],
+    "definition": "A major part of a turn.",
+    "domainDefinition": "回合中的主要部分。 A major part of a turn.",
+    "aliases": [
+      "Phases"
+    ],
+    "tags": [
+      "turn-structure"
+    ]
+  },
+  {
+    "id": "mtg-step",
+    "term": "Step",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "步骤"
+      }
+    ],
+    "definition": "A subdivision within certain phases.",
+    "domainDefinition": "某些阶段中的细分部分。 A subdivision within certain phases.",
+    "aliases": [
+      "Steps"
+    ],
+    "tags": [
+      "turn-structure"
+    ]
+  },
+  {
+    "id": "mtg-beginning-phase",
+    "term": "Beginning phase",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "开始阶段"
+      }
+    ],
+    "definition": "The untap, upkeep, and draw steps.",
+    "domainDefinition": "包括重置、维持与抓牌三个步骤。 The untap, upkeep, and draw steps.",
+    "aliases": [
+      "准备阶段"
+    ],
+    "tags": [
+      "turn-structure"
+    ]
+  },
+  {
+    "id": "mtg-untap-step",
+    "term": "Untap step",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "重置步骤"
+      }
+    ],
+    "definition": "The turn's first step, normally untapping your permanents.",
+    "domainDefinition": "回合的首个步骤，通常重置自己的永久物。 The turn's first step, normally untapping your permanents.",
+    "aliases": [],
+    "tags": [
+      "turn-structure"
+    ]
+  },
+  {
+    "id": "mtg-upkeep",
+    "term": "Upkeep",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "维持"
+      }
+    ],
+    "definition": "The step between untapping and drawing.",
+    "domainDefinition": "位于重置与抓牌之间的步骤。 The step between untapping and drawing.",
+    "aliases": [
+      "Upkeep step"
+    ],
+    "tags": [
+      "turn-structure"
+    ]
+  },
+  {
+    "id": "mtg-draw-step",
+    "term": "Draw step",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "抓牌步骤"
+      }
+    ],
+    "definition": "The step with the normal turn-based card draw.",
+    "domainDefinition": "通常进行本回合正常抓牌的步骤。 The step with the normal turn-based card draw.",
+    "aliases": [],
+    "tags": [
+      "turn-structure"
+    ]
+  },
+  {
+    "id": "mtg-main-phase",
+    "term": "Main phase",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "行动阶段"
+      }
+    ],
+    "definition": "A phase for playing lands and normally casting permanent spells.",
+    "domainDefinition": "可使用地并通常施放永久物咒语的阶段。 A phase for playing lands and normally casting permanent spells.",
+    "aliases": [
+      "Main phases"
+    ],
+    "tags": [
+      "turn-structure"
+    ]
+  },
+  {
+    "id": "mtg-precombat-main-phase",
+    "term": "Precombat main phase",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "战斗前行动阶段"
+      }
+    ],
+    "definition": "The main phase before combat.",
+    "domainDefinition": "战斗之前的行动阶段。 The main phase before combat.",
+    "aliases": [
+      "First main phase",
+      "第一个行动阶段"
+    ],
+    "tags": [
+      "turn-structure"
+    ]
+  },
+  {
+    "id": "mtg-postcombat-main-phase",
+    "term": "Postcombat main phase",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "战斗后行动阶段"
+      }
+    ],
+    "definition": "The main phase after combat.",
+    "domainDefinition": "战斗之后的行动阶段。 The main phase after combat.",
+    "aliases": [
+      "Second main phase",
+      "第二个行动阶段"
+    ],
+    "tags": [
+      "turn-structure"
+    ]
+  },
+  {
+    "id": "mtg-combat-phase",
+    "term": "Combat phase",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "战斗阶段"
+      }
+    ],
+    "definition": "The phase where creatures attack and block.",
+    "domainDefinition": "生物攻击与阻挡的阶段。 The phase where creatures attack and block.",
+    "aliases": [],
+    "tags": [
+      "turn-structure"
+    ]
+  },
+  {
+    "id": "mtg-beginning-of-combat",
+    "term": "Beginning of combat",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "战斗开始"
+      }
+    ],
+    "definition": "The step before attackers are declared.",
+    "domainDefinition": "宣告攻击者之前的步骤。 The step before attackers are declared.",
+    "aliases": [
+      "Beginning of combat step",
+      "战斗开始步骤"
+    ],
+    "tags": [
+      "turn-structure"
+    ]
+  },
+  {
+    "id": "mtg-declare-attackers",
+    "term": "Declare attackers",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "宣告攻击者"
+      }
+    ],
+    "definition": "Choose which creatures attack and what they attack.",
+    "domainDefinition": "选择哪些生物攻击，以及各自攻击的对象。 Choose which creatures attack and what they attack.",
+    "aliases": [
+      "Declare attackers step",
+      "宣告攻击者步骤"
+    ],
+    "tags": [
+      "turn-structure"
+    ]
+  },
+  {
+    "id": "mtg-declare-blockers",
+    "term": "Declare blockers",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "宣告阻挡者"
+      }
+    ],
+    "definition": "Choose creatures to block attacking creatures.",
+    "domainDefinition": "选择生物阻挡进行攻击的生物。 Choose creatures to block attacking creatures.",
+    "aliases": [
+      "Declare blockers step",
+      "宣告阻挡者步骤"
+    ],
+    "tags": [
+      "turn-structure"
+    ]
+  },
+  {
+    "id": "mtg-combat-damage",
+    "term": "Combat damage",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "战斗伤害"
+      }
+    ],
+    "definition": "Damage dealt as a turn-based action during combat damage steps.",
+    "domainDefinition": "在战斗伤害步骤中依回合动作造成的伤害。 Damage dealt as a turn-based action during combat damage steps.",
+    "aliases": [
+      "Combat damage step",
+      "战斗伤害步骤"
+    ],
+    "tags": [
+      "turn-structure"
+    ]
+  },
+  {
+    "id": "mtg-end-of-combat",
+    "term": "End of combat",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "战斗结束"
+      }
+    ],
+    "definition": "The final step of the combat phase.",
+    "domainDefinition": "战斗阶段的最后一个步骤。 The final step of the combat phase.",
+    "aliases": [
+      "End of combat step",
+      "战斗结束步骤"
+    ],
+    "tags": [
+      "turn-structure"
+    ]
+  },
+  {
+    "id": "mtg-ending-phase",
+    "term": "Ending phase",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "结束阶段"
+      }
+    ],
+    "definition": "The phase containing the end and cleanup steps.",
+    "domainDefinition": "包括结束与清除两个步骤的阶段。 The phase containing the end and cleanup steps.",
+    "aliases": [],
+    "tags": [
+      "turn-structure"
+    ]
+  },
+  {
+    "id": "mtg-end-step",
+    "term": "End step",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "结束步骤"
+      }
+    ],
+    "definition": "The step before cleanup, when many end-of-turn abilities trigger.",
+    "domainDefinition": "清除之前的步骤，许多回合末异能在此触发。 The step before cleanup, when many end-of-turn abilities trigger.",
+    "aliases": [],
+    "tags": [
+      "turn-structure"
+    ]
+  },
+  {
+    "id": "mtg-cleanup-step",
+    "term": "Cleanup step",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "清除步骤"
+      }
+    ],
+    "definition": "Normally discard to hand size and remove marked damage.",
+    "domainDefinition": "通常弃牌至手牌上限，并移除生物所受伤害。 Normally discard to hand size and remove marked damage.",
+    "aliases": [],
+    "tags": [
+      "turn-structure"
+    ]
+  },
+  {
+    "id": "mtg-priority",
+    "term": "Priority",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "优先权"
+      }
+    ],
+    "definition": "Permission to cast spells, activate abilities, or take certain actions.",
+    "domainDefinition": "施放咒语、起动异能等行动的许可。 Permission to cast spells, activate abilities, or take certain actions.",
+    "aliases": [],
+    "tags": [
+      "rules"
+    ]
+  },
+  {
+    "id": "mtg-active-player",
+    "term": "Active player",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "主动牌手"
+      }
+    ],
+    "definition": "The player whose turn it currently is.",
+    "domainDefinition": "目前回合所属的牌手。 The player whose turn it currently is.",
+    "aliases": [],
+    "tags": [
+      "rules"
+    ]
+  },
+  {
+    "id": "mtg-ability",
+    "term": "Ability",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "异能"
+      }
+    ],
+    "definition": "Rules text or an effect-bearing object on the stack.",
+    "domainDefinition": "规则叙述，或堆叠上产生效应的物件。 Rules text or an effect-bearing object on the stack.",
+    "aliases": [
+      "Abilities"
+    ],
+    "tags": [
+      "rules"
+    ]
+  },
+  {
+    "id": "mtg-activated-ability",
+    "term": "Activated ability",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "起动式异能"
+      }
+    ],
+    "definition": "An ability written as cost, colon, effect.",
+    "domainDefinition": "以费用、冒号、效应的形式书写的异能。 An ability written as cost, colon, effect.",
+    "aliases": [
+      "Activated abilities"
+    ],
+    "tags": [
+      "rules"
+    ]
+  },
+  {
+    "id": "mtg-triggered-ability",
+    "term": "Triggered ability",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "触发式异能"
+      }
+    ],
+    "definition": "An ability that triggers when its stated event occurs.",
+    "domainDefinition": "在指定事件发生时触发的异能。 An ability that triggers when its stated event occurs.",
+    "aliases": [
+      "Triggered abilities"
+    ],
+    "tags": [
+      "rules"
+    ]
+  },
+  {
+    "id": "mtg-static-ability",
+    "term": "Static ability",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "静止式异能"
+      }
+    ],
+    "definition": "An ability that continuously applies while it functions.",
+    "domainDefinition": "在适用期间持续生效的异能。 An ability that continuously applies while it functions.",
+    "aliases": [
+      "Static abilities"
+    ],
+    "tags": [
+      "rules"
+    ]
+  },
+  {
+    "id": "mtg-target",
+    "term": "Target",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "目标"
+      }
+    ],
+    "definition": "An object or player explicitly chosen as a target.",
+    "domainDefinition": "被明确指定为目标的物件或牌手。 An object or player explicitly chosen as a target.",
+    "aliases": [
+      "Targets",
+      "Targeting",
+      "目标的"
+    ],
+    "tags": [
+      "rules"
+    ]
+  },
+  {
+    "id": "mtg-cost",
+    "term": "Cost",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "费用"
+      }
+    ],
+    "definition": "What must be paid to take an action.",
+    "domainDefinition": "为执行某行动必须支付的代价。 What must be paid to take an action.",
+    "aliases": [
+      "Costs"
+    ],
+    "tags": [
+      "rules"
+    ]
+  },
+  {
+    "id": "mtg-additional-cost",
+    "term": "Additional cost",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "额外费用"
+      }
+    ],
+    "definition": "A cost paid in addition to other required costs.",
+    "domainDefinition": "在其他所需费用之外还要支付的代价。 A cost paid in addition to other required costs.",
+    "aliases": [
+      "Additional costs"
+    ],
+    "tags": [
+      "rules"
+    ]
+  },
+  {
+    "id": "mtg-cast",
+    "term": "Cast",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "施放"
+      }
+    ],
+    "definition": "Put a spell on the stack and make its required choices and payments.",
+    "domainDefinition": "将咒语放上堆叠，作所需选择并支付费用。 Put a spell on the stack and make its required choices and payments.",
+    "aliases": [
+      "Casting",
+      "Casts"
+    ],
+    "tags": [
+      "actions"
+    ]
+  },
+  {
+    "id": "mtg-activate",
+    "term": "Activate",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "起动"
+      }
+    ],
+    "definition": "Put an activated ability into use, paying its costs.",
+    "domainDefinition": "使用起动式异能并支付其费用。 Put an activated ability into use, paying its costs.",
+    "aliases": [
+      "Activates",
+      "Activating",
+      "Activated"
+    ],
+    "tags": [
+      "actions"
+    ]
+  },
+  {
+    "id": "mtg-resolve",
+    "term": "Resolve",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "结算"
+      }
+    ],
+    "definition": "Carry out a spell or ability's instructions.",
+    "domainDefinition": "执行咒语或异能的指示。 Carry out a spell or ability's instructions.",
+    "aliases": [
+      "Resolves",
+      "Resolved",
+      "Resolving",
+      "Resolution"
+    ],
+    "tags": [
+      "actions"
+    ]
+  },
+  {
+    "id": "mtg-counter-spell",
+    "term": "Counter a spell",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "反击"
+      }
+    ],
+    "definition": "Remove a spell or ability from the stack without resolving it.",
+    "domainDefinition": "将咒语或异能移出堆叠，使其不结算。 Remove a spell or ability from the stack without resolving it.",
+    "aliases": [
+      "Counter target",
+      "Counter that spell",
+      "Counter that ability",
+      "Countered",
+      "Countering"
+    ],
+    "tags": [
+      "actions"
+    ]
+  },
+  {
+    "id": "mtg-tap",
+    "term": "Tap",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "横置"
+      }
+    ],
+    "definition": "Turn an untapped permanent sideways.",
+    "domainDefinition": "将未横置的永久物转为横向。 Turn an untapped permanent sideways.",
+    "aliases": [
+      "Taps",
+      "Tapped",
+      "Tapping"
+    ],
+    "tags": [
+      "actions"
+    ]
+  },
+  {
+    "id": "mtg-untap",
+    "term": "Untap",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "重置"
+      }
+    ],
+    "definition": "Turn a tapped permanent upright.",
+    "domainDefinition": "将已横置的永久物转回直向。 Turn a tapped permanent upright.",
+    "aliases": [
+      "Untaps",
+      "Untapped",
+      "Untapping"
+    ],
+    "tags": [
+      "actions"
+    ]
+  },
+  {
+    "id": "mtg-draw",
+    "term": "Draw",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "抓牌"
+      }
+    ],
+    "definition": "Move the top card of your library into your hand.",
+    "domainDefinition": "将自己牌库顶牌置于手上。 Move the top card of your library into your hand.",
+    "aliases": [
+      "Draws",
+      "Drawing",
+      "Drawn",
+      "抓一张牌",
+      "抓两张牌",
+      "抓三张牌",
+      "抓1张牌",
+      "抓2张牌",
+      "抓3张牌"
+    ],
+    "tags": [
+      "actions"
+    ]
+  },
+  {
+    "id": "mtg-discard",
+    "term": "Discard",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "弃牌"
+      }
+    ],
+    "definition": "Move a card from your hand to your graveyard.",
+    "domainDefinition": "将手牌置入自己的坟墓场。 Move a card from your hand to your graveyard.",
+    "aliases": [
+      "Discards",
+      "Discarded",
+      "Discarding",
+      "弃掉",
+      "弃一张牌",
+      "弃两张牌",
+      "弃三张牌",
+      "弃1张牌",
+      "弃2张牌",
+      "弃3张牌"
+    ],
+    "tags": [
+      "actions"
+    ]
+  },
+  {
+    "id": "mtg-destroy",
+    "term": "Destroy",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "消灭"
+      }
+    ],
+    "definition": "Move a permanent to its owner's graveyard unless destruction is prevented.",
+    "domainDefinition": "将永久物置入拥有者的坟墓场，除非消灭被阻止。 Move a permanent to its owner's graveyard unless destruction is prevented.",
+    "aliases": [
+      "Destroys",
+      "Destroyed",
+      "Destroying"
+    ],
+    "tags": [
+      "actions"
+    ]
+  },
+  {
+    "id": "mtg-sacrifice",
+    "term": "Sacrifice",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "牺牲"
+      }
+    ],
+    "definition": "Move a permanent you control to its owner's graveyard.",
+    "domainDefinition": "将自己操控的永久物置入拥有者的坟墓场。 Move a permanent you control to its owner's graveyard.",
+    "aliases": [
+      "Sacrifices",
+      "Sacrificed",
+      "Sacrificing"
+    ],
+    "tags": [
+      "actions"
+    ]
+  },
+  {
+    "id": "mtg-exile",
+    "term": "Exile",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "放逐"
+      }
+    ],
+    "definition": "Move an object to the exile zone.",
+    "domainDefinition": "将物件移到放逐区。 Move an object to the exile zone.",
+    "aliases": [
+      "Exiles",
+      "Exiled",
+      "Exiling"
+    ],
+    "tags": [
+      "actions"
+    ]
+  },
+  {
+    "id": "mtg-shuffle",
+    "term": "Shuffle",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "洗牌"
+      }
+    ],
+    "definition": "Randomize the order of cards in a library.",
+    "domainDefinition": "随机改变牌库中牌张的顺序。 Randomize the order of cards in a library.",
+    "aliases": [
+      "Shuffles",
+      "Shuffled",
+      "Shuffling"
+    ],
+    "tags": [
+      "actions"
+    ]
+  },
+  {
+    "id": "mtg-search",
+    "term": "Search",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "搜寻"
+      }
+    ],
+    "definition": "Look through the specified zone for a card.",
+    "domainDefinition": "在指定区域中寻找牌张。 Look through the specified zone for a card.",
+    "aliases": [
+      "Searches",
+      "Searching",
+      "Searched"
+    ],
+    "tags": [
+      "actions"
+    ]
+  },
+  {
+    "id": "mtg-reveal",
+    "term": "Reveal",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "展示"
+      }
+    ],
+    "definition": "Show a card to all players.",
+    "domainDefinition": "让所有牌手看到某张牌。 Show a card to all players.",
+    "aliases": [
+      "Reveals",
+      "Revealed",
+      "Revealing"
+    ],
+    "tags": [
+      "actions"
+    ]
+  },
+  {
+    "id": "mtg-create",
+    "term": "Create",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "派出"
+      }
+    ],
+    "definition": "Put a token onto the battlefield.",
+    "domainDefinition": "将衍生物放进战场。 Put a token onto the battlefield.",
+    "aliases": [
+      "Creates",
+      "Created",
+      "Creating"
+    ],
+    "tags": [
+      "actions"
+    ]
+  },
+  {
+    "id": "mtg-attack",
+    "term": "Attack",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "攻击"
+      }
+    ],
+    "definition": "Declare a creature as an attacker.",
+    "domainDefinition": "宣告生物为攻击者。 Declare a creature as an attacker.",
+    "aliases": [
+      "Attacks",
+      "Attacking",
+      "Attacked"
+    ],
+    "tags": [
+      "actions"
+    ]
+  },
+  {
+    "id": "mtg-block",
+    "term": "Block",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "阻挡"
+      }
+    ],
+    "definition": "Declare a creature as a blocker.",
+    "domainDefinition": "宣告生物为阻挡者。 Declare a creature as a blocker.",
+    "aliases": [
+      "Blocks",
+      "Blocking",
+      "Blocked"
+    ],
+    "tags": [
+      "actions"
+    ]
+  },
+  {
+    "id": "mtg-damage",
+    "term": "Damage",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "伤害"
+      }
+    ],
+    "definition": "An event whose result depends on the recipient and relevant abilities.",
+    "domainDefinition": "其结果取决于受伤对象及相关异能的事件。 An event whose result depends on the recipient and relevant abilities.",
+    "aliases": [
+      "Damages"
+    ],
+    "tags": [
+      "actions"
+    ]
+  },
+  {
+    "id": "mtg-dies",
+    "term": "Dies",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "死去"
+      }
+    ],
+    "definition": "A creature moves from the battlefield to a graveyard.",
+    "domainDefinition": "生物从战场进入坟墓场。 A creature moves from the battlefield to a graveyard.",
+    "aliases": [
+      "Die",
+      "Died",
+      "Dying"
+    ],
+    "tags": [
+      "actions"
+    ]
+  },
+  {
+    "id": "mtg-enters-the-battlefield",
+    "term": "Enters the battlefield",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "进战场"
+      }
+    ],
+    "definition": "An object moves into the battlefield zone.",
+    "domainDefinition": "物件移入战场区域。 An object moves into the battlefield zone.",
+    "aliases": [
+      "Enter the battlefield",
+      "Entered the battlefield",
+      "ETB",
+      "进入战场",
+      "进到战场",
+      "Enters",
+      "Enter",
+      "Entered",
+      "Entering"
+    ],
+    "tags": [
+      "actions"
+    ]
+  },
+  {
+    "id": "mtg-leaves-the-battlefield",
+    "term": "Leaves the battlefield",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "离开战场"
+      }
+    ],
+    "definition": "A permanent moves from the battlefield to another zone.",
+    "domainDefinition": "永久物从战场移到另一区域。 A permanent moves from the battlefield to another zone.",
+    "aliases": [
+      "Leave the battlefield",
+      "Left the battlefield",
+      "LTB"
+    ],
+    "tags": [
+      "actions"
+    ]
+  },
+  {
+    "id": "mtg-flying",
+    "term": "Flying",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "飞行"
+      }
+    ],
+    "definition": "Blockable only by creatures with flying or reach.",
+    "domainDefinition": "只能被具有飞行或延势的生物阻挡。 Blockable only by creatures with flying or reach.",
+    "aliases": [],
+    "tags": [
+      "keywords"
+    ]
+  },
+  {
+    "id": "mtg-reach",
+    "term": "Reach",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "延势"
+      }
+    ],
+    "definition": "Can block creatures with flying.",
+    "domainDefinition": "可以阻挡具有飞行的生物。 Can block creatures with flying.",
+    "aliases": [],
+    "tags": [
+      "keywords"
+    ]
+  },
+  {
+    "id": "mtg-vigilance",
+    "term": "Vigilance",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "警戒"
+      }
+    ],
+    "definition": "Attacking does not cause this creature to tap.",
+    "domainDefinition": "此生物攻击时不会因此横置。 Attacking does not cause this creature to tap.",
+    "aliases": [],
+    "tags": [
+      "keywords"
+    ]
+  },
+  {
+    "id": "mtg-haste",
+    "term": "Haste",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "敏捷"
+      }
+    ],
+    "definition": "Ignores summoning sickness for attacking and tap or untap symbol costs.",
+    "domainDefinition": "攻击及支付横置或重置符号费用时不受召唤失调限制。 Ignores summoning sickness for attacking and tap or untap symbol costs.",
+    "aliases": [],
+    "tags": [
+      "keywords"
+    ]
+  },
+  {
+    "id": "mtg-deathtouch",
+    "term": "Deathtouch",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "死触"
+      }
+    ],
+    "definition": "Any nonzero damage to a creature counts as lethal.",
+    "domainDefinition": "对生物造成的任何非零伤害均视为致命伤害。 Any nonzero damage to a creature counts as lethal.",
+    "aliases": [],
+    "tags": [
+      "keywords"
+    ]
+  },
+  {
+    "id": "mtg-lifelink",
+    "term": "Lifelink",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "系命"
+      }
+    ],
+    "definition": "Damage also gives its source's controller that much life.",
+    "domainDefinition": "伤害同时令来源的操控者获得等量生命。 Damage also gives its source's controller that much life.",
+    "aliases": [],
+    "tags": [
+      "keywords"
+    ]
+  },
+  {
+    "id": "mtg-first-strike",
+    "term": "First strike",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "先攻"
+      }
+    ],
+    "definition": "Deals combat damage in the first damage step.",
+    "domainDefinition": "在第一个战斗伤害步骤造成伤害。 Deals combat damage in the first damage step.",
+    "aliases": [],
+    "tags": [
+      "keywords"
+    ]
+  },
+  {
+    "id": "mtg-double-strike",
+    "term": "Double strike",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "连击"
+      }
+    ],
+    "definition": "Deals combat damage in both damage steps if still participating.",
+    "domainDefinition": "若仍参与战斗，在两个战斗伤害步骤均造成伤害。 Deals combat damage in both damage steps if still participating.",
+    "aliases": [],
+    "tags": [
+      "keywords"
+    ]
+  },
+  {
+    "id": "mtg-trample",
+    "term": "Trample",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "践踏"
+      }
+    ],
+    "definition": "Can assign excess combat damage to the attacked player or permanent.",
+    "domainDefinition": "可将过量战斗伤害分配给所攻击的牌手或永久物。 Can assign excess combat damage to the attacked player or permanent.",
+    "aliases": [],
+    "tags": [
+      "keywords"
+    ]
+  },
+  {
+    "id": "mtg-menace",
+    "term": "Menace",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "威慑"
+      }
+    ],
+    "definition": "Cannot be blocked by just one creature.",
+    "domainDefinition": "不能仅被一个生物阻挡。 Cannot be blocked by just one creature.",
+    "aliases": [],
+    "tags": [
+      "keywords"
+    ]
+  },
+  {
+    "id": "mtg-defender",
+    "term": "Defender",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "守军"
+      }
+    ],
+    "definition": "Cannot attack.",
+    "domainDefinition": "不能攻击。 Cannot attack.",
+    "aliases": [],
+    "tags": [
+      "keywords"
+    ]
+  },
+  {
+    "id": "mtg-flash",
+    "term": "Flash",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "闪现"
+      }
+    ],
+    "definition": "Can be cast at instant timing.",
+    "domainDefinition": "可在能施放瞬间的时机施放。 Can be cast at instant timing.",
+    "aliases": [],
+    "tags": [
+      "keywords"
+    ]
+  },
+  {
+    "id": "mtg-hexproof",
+    "term": "Hexproof",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "辟邪"
+      }
+    ],
+    "definition": "Cannot be targeted by opponents' spells or abilities.",
+    "domainDefinition": "不能成为对手所操控咒语或异能的目标。 Cannot be targeted by opponents' spells or abilities.",
+    "aliases": [],
+    "tags": [
+      "keywords"
+    ]
+  },
+  {
+    "id": "mtg-indestructible",
+    "term": "Indestructible",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "不灭"
+      }
+    ],
+    "definition": "Cannot be destroyed; sacrifice and exile still work.",
+    "domainDefinition": "不会被消灭；仍可被牺牲或放逐。 Cannot be destroyed; sacrifice and exile still work.",
+    "aliases": [],
+    "tags": [
+      "keywords"
+    ]
+  },
+  {
+    "id": "mtg-ward",
+    "term": "Ward",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "守护"
+      }
+    ],
+    "definition": "Counters an opponent's targeting spell or ability unless its ward cost is paid.",
+    "domainDefinition": "成为对手咒语或异能的目标时，除非支付守护费用，否则反击之。 Counters an opponent's targeting spell or ability unless its ward cost is paid.",
+    "aliases": [],
+    "tags": [
+      "keywords"
+    ]
+  },
+  {
+    "id": "mtg-equip",
+    "term": "Equip",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "佩带"
+      }
+    ],
+    "definition": "Attach Equipment to your creature, normally at sorcery timing.",
+    "domainDefinition": "将武具贴附于自己的生物，通常只能于法术时机起动。 Attach Equipment to your creature, normally at sorcery timing.",
+    "aliases": [
+      "Equips",
+      "Equipped",
+      "Equipping"
+    ],
+    "tags": [
+      "keywords"
+    ]
+  },
+  {
+    "id": "mtg-enchant",
+    "term": "Enchant",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "结附"
+      }
+    ],
+    "definition": "Specifies what an Aura can be attached to.",
+    "domainDefinition": "规定灵气可以贴附的对象。 Specifies what an Aura can be attached to.",
+    "aliases": [
+      "Enchants",
+      "Enchanted",
+      "Enchanting",
+      "结附于"
+    ],
+    "tags": [
+      "keywords"
+    ]
+  },
+  {
+    "id": "mtg-scry",
+    "term": "Scry",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "占卜"
+      }
+    ],
+    "definition": "Inspect top cards; put any on the bottom and the rest back on top.",
+    "domainDefinition": "检视牌库顶若干牌，将任意数量置于底，其余置于顶。 Inspect top cards; put any on the bottom and the rest back on top.",
+    "aliases": [
+      "Scries",
+      "Scrying",
+      "Scried"
+    ],
+    "tags": [
+      "keywords"
+    ]
+  },
+  {
+    "id": "mtg-surveil",
+    "term": "Surveil",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "刺探"
+      }
+    ],
+    "definition": "Inspect top cards; put any in the graveyard and the rest back on top.",
+    "domainDefinition": "检视牌库顶若干牌，将任意数量置入坟墓场，其余置于顶。 Inspect top cards; put any in the graveyard and the rest back on top.",
+    "aliases": [
+      "Surveils",
+      "Surveilled",
+      "Surveilling"
+    ],
+    "tags": [
+      "keywords"
+    ]
+  },
+  {
+    "id": "mtg-mill",
+    "term": "Mill",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "磨牌"
+      }
+    ],
+    "definition": "Move top cards of a library into its owner's graveyard.",
+    "domainDefinition": "将牌库顶若干牌置入其拥有者的坟墓场。 Move top cards of a library into its owner's graveyard.",
+    "aliases": [
+      "Mills",
+      "Milled",
+      "Milling"
+    ],
+    "tags": [
+      "keywords"
+    ]
+  },
+  {
+    "id": "mtg-cycling",
+    "term": "Cycling",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "循环"
+      }
+    ],
+    "definition": "Pay the cycling cost and discard this card to draw a card.",
+    "domainDefinition": "支付循环费用并弃掉此牌，以抓一张牌。 Pay the cycling cost and discard this card to draw a card.",
+    "aliases": [
+      "Cycle",
+      "Cycled"
+    ],
+    "tags": [
+      "keywords"
+    ]
+  },
+  {
+    "id": "mtg-flashback",
+    "term": "Flashback",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "返照"
+      }
+    ],
+    "definition": "Cast from your graveyard for the flashback cost, then exile it when it leaves the stack.",
+    "domainDefinition": "支付返照费用从坟墓场施放，离开堆叠时改为放逐。 Cast from your graveyard for the flashback cost, then exile it when it leaves the stack.",
+    "aliases": [],
+    "tags": [
+      "keywords"
+    ]
+  },
+  {
+    "id": "mtg-kicker",
+    "term": "Kicker",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "增幅"
+      }
+    ],
+    "definition": "An optional additional cost that usually improves a spell.",
+    "domainDefinition": "通常令咒语增强的可选额外费用。 An optional additional cost that usually improves a spell.",
+    "aliases": [
+      "Kicked"
+    ],
+    "tags": [
+      "keywords"
+    ]
+  },
+  {
+    "id": "mtg-prowess",
+    "term": "Prowess",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "灵技"
+      }
+    ],
+    "definition": "Casting a noncreature spell gives this creature +1/+1 for the turn.",
+    "domainDefinition": "施放非生物咒语时，此生物得+1/+1直到回合结束。 Casting a noncreature spell gives this creature +1/+1 for the turn.",
+    "aliases": [],
+    "tags": [
+      "keywords"
+    ]
+  },
+  {
+    "id": "mtg-proliferate",
+    "term": "Proliferate",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "增殖"
+      }
+    ],
+    "definition": "Choose objects or players with counters; add one of each kind already there.",
+    "domainDefinition": "选择已有指示物的永久物或牌手，为其每种已有指示物各加一个。 Choose objects or players with counters; add one of each kind already there.",
+    "aliases": [
+      "Proliferates",
+      "Proliferated",
+      "Proliferating"
+    ],
+    "tags": [
+      "keywords"
+    ]
+  },
+  {
+    "id": "mtg-summoning-sickness",
+    "term": "Summoning sickness",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "召唤失调"
+      }
+    ],
+    "definition": "Creature restrictions unless controlled continuously since your turn began.",
+    "domainDefinition": "未从自己回合开始时持续操控生物所带来的行动限制。 Creature restrictions unless controlled continuously since your turn began.",
+    "aliases": [],
+    "tags": [
+      "rules"
+    ]
+  },
+  {
+    "id": "mtg-treasure",
+    "term": "Treasure",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "珍宝"
+      }
+    ],
+    "definition": "A token artifact that taps and sacrifices for one mana of any color.",
+    "domainDefinition": "可横置并牺牲以产生一点任意颜色法术力的衍生神器。 A token artifact that taps and sacrifices for one mana of any color.",
+    "aliases": [
+      "Treasures",
+      "Treasure token"
+    ],
+    "tags": [
+      "tokens"
+    ]
+  },
+  {
+    "id": "mtg-clue",
+    "term": "Clue",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "线索"
+      }
+    ],
+    "definition": "A token artifact sacrificed for two mana to draw a card.",
+    "domainDefinition": "可支付两点法术力并牺牲以抓一张牌的衍生神器。 A token artifact sacrificed for two mana to draw a card.",
+    "aliases": [
+      "Clues",
+      "Clue token"
+    ],
+    "tags": [
+      "tokens"
+    ]
+  },
+  {
+    "id": "mtg-food",
+    "term": "Food",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "食品"
+      }
+    ],
+    "definition": "A token artifact used with two mana, tapping, and sacrifice to gain three life.",
+    "domainDefinition": "可支付两点法术力、横置并牺牲以获得三点生命的衍生神器。 A token artifact used with two mana, tapping, and sacrifice to gain three life.",
+    "aliases": [
+      "Food token"
+    ],
+    "tags": [
+      "tokens"
+    ]
+  },
+  {
+    "id": "mtg-commander",
+    "term": "Commander",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "指挥官"
+      }
+    ],
+    "definition": "The designated card leading a Commander deck.",
+    "domainDefinition": "指挥官套牌指定的核心牌张。 The designated card leading a Commander deck.",
+    "aliases": [
+      "Commanders",
+      "EDH"
+    ],
+    "tags": [
+      "formats"
+    ]
+  },
+  {
+    "id": "mtg-color-identity",
+    "term": "Color identity",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "标识色"
+      }
+    ],
+    "definition": "Colors from mana symbols and other specified characteristics used for Commander deckbuilding.",
+    "domainDefinition": "由法术力符号等特征确定、用于指挥官构组的颜色范围。 Colors from mana symbols and other specified characteristics used for Commander deckbuilding.",
+    "aliases": [],
+    "tags": [
+      "formats"
+    ]
+  },
+  {
+    "id": "mtg-commander-damage",
+    "term": "Commander damage",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "指挥官伤害"
+      }
+    ],
+    "definition": "Combat damage tracked separately for each commander; 21 from one loses the game.",
+    "domainDefinition": "按每名指挥官分别累计战斗伤害；同一名达21点便输掉游戏。 Combat damage tracked separately for each commander; 21 from one loses the game.",
+    "aliases": [],
+    "tags": [
+      "formats"
+    ]
+  },
+  {
+    "id": "mtg-commander-tax",
+    "term": "Commander tax",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "指挥官税"
+      }
+    ],
+    "definition": "Two extra generic mana per previous cast of that commander from the command zone.",
+    "domainDefinition": "此前每从统帅区施放该指挥官一次，额外支付两点一般法术力。 Two extra generic mana per previous cast of that commander from the command zone.",
+    "aliases": [],
+    "tags": [
+      "formats"
+    ]
+  },
+  {
+    "id": "mtg-constructed",
+    "term": "Constructed",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "构组赛"
+      }
+    ],
+    "definition": "A format using a deck prepared before the event.",
+    "domainDefinition": "使用赛前准备之套牌的赛制。 A format using a deck prepared before the event.",
+    "aliases": [
+      "Constructed format"
+    ],
+    "tags": [
+      "formats"
+    ]
+  },
+  {
+    "id": "mtg-limited",
+    "term": "Limited",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "限制赛"
+      }
+    ],
+    "definition": "A format using a limited pool of cards supplied for play.",
+    "domainDefinition": "使用赛事提供之有限牌池构组套牌的赛制。 A format using a limited pool of cards supplied for play.",
+    "aliases": [
+      "Limited format"
+    ],
+    "tags": [
+      "formats"
+    ]
+  },
+  {
+    "id": "mtg-booster-draft",
+    "term": "Booster draft",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "补充包轮抽"
+      }
+    ],
+    "definition": "Select cards from passed packs, then build a deck.",
+    "domainDefinition": "从轮流传递的补充包选牌，再构组套牌。 Select cards from passed packs, then build a deck.",
+    "aliases": [
+      "Draft",
+      "Booster drafts",
+      "轮抽"
+    ],
+    "tags": [
+      "formats"
+    ]
+  },
+  {
+    "id": "mtg-sealed-deck",
+    "term": "Sealed deck",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "现开赛"
+      }
+    ],
+    "definition": "Build a deck from opened packs and added basic lands.",
+    "domainDefinition": "使用开出的牌与补充的基本地构组套牌。 Build a deck from opened packs and added basic lands.",
+    "aliases": [
+      "Sealed",
+      "现开"
+    ],
+    "tags": [
+      "formats"
+    ]
+  },
+  {
+    "id": "mtg-standard",
+    "term": "Standard",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "标准赛"
+      }
+    ],
+    "definition": "A rotating Constructed format.",
+    "domainDefinition": "会轮替可用系列的构组赛制。 A rotating Constructed format.",
+    "aliases": [
+      "Standard format"
+    ],
+    "tags": [
+      "formats"
+    ]
+  },
+  {
+    "id": "mtg-modern",
+    "term": "Modern",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "近代赛"
+      }
+    ],
+    "definition": "A Constructed format with a defined card pool.",
+    "domainDefinition": "使用指定牌池的构组赛制。 A Constructed format with a defined card pool.",
+    "aliases": [
+      "Modern format"
+    ],
+    "tags": [
+      "formats"
+    ]
+  },
+  {
+    "id": "mtg-common",
+    "term": "Common",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "普通"
+      }
+    ],
+    "definition": "A card rarity below uncommon.",
+    "domainDefinition": "低于非普通的牌张稀有度。 A card rarity below uncommon.",
+    "aliases": [
+      "Commons"
+    ],
+    "tags": [
+      "rarity"
+    ]
+  },
+  {
+    "id": "mtg-uncommon",
+    "term": "Uncommon",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "非普通"
+      }
+    ],
+    "definition": "A card rarity between common and rare.",
+    "domainDefinition": "介于普通与稀有之间的牌张稀有度。 A card rarity between common and rare.",
+    "aliases": [
+      "Uncommons"
+    ],
+    "tags": [
+      "rarity"
+    ]
+  },
+  {
+    "id": "mtg-rare",
+    "term": "Rare",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "稀有"
+      }
+    ],
+    "definition": "A card rarity below mythic rare.",
+    "domainDefinition": "低于秘稀的牌张稀有度。 A card rarity below mythic rare.",
+    "aliases": [
+      "Rares"
+    ],
+    "tags": [
+      "rarity"
+    ]
+  },
+  {
+    "id": "mtg-mythic-rare",
+    "term": "Mythic rare",
+    "language": "en",
+    "translations": [
+      {
+        "language": "zh-Hans",
+        "text": "秘稀"
+      }
+    ],
+    "definition": "A card rarity above rare.",
+    "domainDefinition": "高于稀有的牌张稀有度。 A card rarity above rare.",
+    "aliases": [
+      "Mythic",
+      "Mythics"
+    ],
+    "tags": [
+      "rarity"
+    ]
+  }
+]

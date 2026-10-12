@@ -26,7 +26,17 @@ struct GlossaryMatch: Identifiable, Equatable, Sendable {
 
 struct CharacterReading: Equatable, Sendable {
     let character: String
+    /// The reading in the captured word (行 is "háng" in 银行).
     let pinyin: String
+    /// The word that gives the character a different reading than it has on
+    /// its own; nil when the two readings agree.
+    var word: String? = nil
+    /// The character's reading on its own, when it differs from `pinyin`.
+    var isolatedPinyin: String? = nil
+
+    /// What to pronounce: the word when the reading depends on it, because a
+    /// voice reads a lone polyphonic character with its default reading.
+    var spokenText: String { word ?? character }
 }
 
 /// Translation is planned by the engine and executed by the presentation

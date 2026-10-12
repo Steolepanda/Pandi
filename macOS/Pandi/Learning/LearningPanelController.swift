@@ -2,7 +2,9 @@ import AppKit
 import SwiftUI
 
 /// Shows the learning card in a floating, non-activating panel next to the
-/// text being learned. The frontmost app stays active; Escape, the close
+/// text being learned. The frontmost app stays active and keeps the keyboard:
+/// the card does not become key when it appears, so Live's Space (play/stop)
+/// and other shortcuts keep working while it is open. Escape, the close
 /// button, or a click anywhere outside the card dismisses it.
 @MainActor
 final class LearningPanelController {
@@ -10,6 +12,7 @@ final class LearningPanelController {
     private var model: LearningCardModel?
     private var anchor: CGRect = .zero
     private var outsideClickMonitor: Any?
+    private var escapeMonitor: Any?
     private var resizeObserver: NSObjectProtocol?
     /// Once the user moves the card, later updates keep their placement instead
     /// of snapping back to the anchor. Reset when the card is dismissed.
@@ -57,6 +60,9 @@ final class LearningPanelController {
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
+        // Clicking a chip or button must not take the keyboard from the app
+        // being learned; only views that need typing would make it key.
+        panel.becomesKeyOnlyIfNeeded = true
         panel.contentViewController = hosting
         panel.onCancel = { [weak self] in self?.dismiss() }
         self.panel = panel
@@ -73,16 +79,27 @@ final class LearningPanelController {
             // event here is outside the card.
             MainActor.assumeIsolated { self?.dismiss() }
         }
+        // The card is not key, so Escape reaches the frontmost app; watch for
+        // it there too. Global key monitors need Accessibility access, which
+        // Learn Under Cursor already requires. The event is not consumed.
+        escapeMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard event.keyCode == Self.escapeKeyCode else { return }
+            MainActor.assumeIsolated { self?.dismiss() }
+        }
 
         reposition()
-        panel.makeKeyAndOrderFront(nil)
+        panel.orderFrontRegardless()
     }
+
+    nonisolated private static let escapeKeyCode: UInt16 = 53
 
     func dismiss() {
         model?.pronunciation.stop()
         if let outsideClickMonitor { NSEvent.removeMonitor(outsideClickMonitor) }
+        if let escapeMonitor { NSEvent.removeMonitor(escapeMonitor) }
         if let resizeObserver { NotificationCenter.default.removeObserver(resizeObserver) }
         outsideClickMonitor = nil
+        escapeMonitor = nil
         resizeObserver = nil
         hasUserMoved = false
         panel?.orderOut(nil)

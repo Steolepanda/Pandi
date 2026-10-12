@@ -18,6 +18,7 @@ final class CursorContextResolver: Sendable {
     private let capture: ScreenCapturing
     private let ocr: TextRecognizing
     private let frontmostApplication: @Sendable () -> ApplicationContext
+    private let ownProcessID: pid_t
     private let normalizer = AXSemanticNormalizer()
     private let blockBuilder = OCRBlockBuilder()
     private let selector = CursorTextSelector()
@@ -27,19 +28,25 @@ final class CursorContextResolver: Sendable {
         accessibility: AccessibilityProviding,
         capture: ScreenCapturing,
         ocr: TextRecognizing,
-        frontmostApplication: @escaping @Sendable () -> ApplicationContext = { .current }
+        frontmostApplication: @escaping @Sendable () -> ApplicationContext = { .current },
+        ownProcessID: pid_t = ProcessInfo.processInfo.processIdentifier
     ) {
         self.accessibility = accessibility
         self.capture = capture
         self.ocr = ocr
         self.frontmostApplication = frontmostApplication
+        self.ownProcessID = ownProcessID
     }
 
     func resolve(at pointer: CGPoint) async -> PerceptionResult {
         let snapshot = accessibility.snapshot(at: pointer)
         let semantic = snapshot.map(normalizer.normalize)
+        // Pandi's own card and inspector are read through Accessibility only.
+        // Automatic captures leave Pandi's windows out, so OCR would read
+        // whatever is hidden behind them.
+        let isOwnInterface = snapshot?.pid == ownProcessID
 
-        if let snapshot, let semantic, semantic.kind == .parameter, let bounds = snapshot.bounds, capture.isPermitted {
+        if !isOwnInterface, let snapshot, let semantic, semantic.kind == .parameter, let bounds = snapshot.bounds, capture.isPermitted {
             let region = valueResolver.microOCRRegion(for: bounds)
             if let frame = await capture.capture(region: region, anchor: pointer, windowOwnerPID: snapshot.pid) {
                 let observations = ocr.recognize(frame: frame)
@@ -91,7 +98,7 @@ final class CursorContextResolver: Sendable {
             )
         }
 
-        guard capture.isPermitted else {
+        guard capture.isPermitted, !isOwnInterface else {
             return PerceptionResult(
                 context: makeContext(
                     snapshot: snapshot,

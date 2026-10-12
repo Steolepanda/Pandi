@@ -6,15 +6,65 @@ final class LearningEngineTests: XCTestCase {
 
     func testPinyinUsesToneMarksAndKeepsLatinText() {
         let transliterator = PinyinTransliterator()
-        XCTAssertEqual(transliterator.pinyin(for: "调制量"), "diào zhì liàng")
-        XCTAssertEqual(transliterator.pinyin(for: "LFO 相位"), "LFO xiāng wèi")
+        XCTAssertEqual(transliterator.pinyin(for: "调制量"), "tiáozhì liàng")
+        XCTAssertEqual(transliterator.pinyin(for: "LFO 相位"), "LFO xiàngwèi")
         XCTAssertNil(transliterator.pinyin(for: "Filter Cutoff"))
+    }
+
+    /// Character-by-character transliteration read these with each
+    /// character's default reading: "yīn lè", "diào zhì", "yín xíng".
+    func testPinyinReadsPolyphonicCharactersInTheirWord() {
+        let transliterator = PinyinTransliterator()
+        XCTAssertEqual(transliterator.pinyin(for: "音乐"), "yīnyuè")
+        XCTAssertEqual(transliterator.pinyin(for: "调制"), "tiáozhì")
+        XCTAssertEqual(transliterator.pinyin(for: "长度"), "chángdù")
+        XCTAssertEqual(transliterator.pinyin(for: "重复"), "chóngfù")
+        XCTAssertEqual(transliterator.pinyin(for: "银行"), "yínháng")
+        XCTAssertEqual(transliterator.pinyin(for: "音樂"), "yīnyuè", "Traditional text uses the Traditional dictionary")
+        XCTAssertEqual(transliterator.pinyin(for: "調製"), "tiáozhì")
+    }
+
+    func testPinyinWritesUmlautsApostrophesAndPunctuation() {
+        let transliterator = PinyinTransliterator()
+        XCTAssertEqual(transliterator.pinyin(for: "滤波器"), "lǜbōqì")
+        XCTAssertEqual(transliterator.pinyin(for: "女"), "nǚ")
+        XCTAssertEqual(transliterator.pinyin(for: "略"), "lüè")
+        XCTAssertEqual(transliterator.pinyin(for: "西安"), "xī'ān")
+        XCTAssertEqual(transliterator.pinyin(for: "音量，频率。"), "yīnliàng, pínlǜ.")
+        XCTAssertEqual(transliterator.pinyin(for: "音乐制作\n调制"), "yīnyuè zhìzuò\ntiáozhì")
+        XCTAssertFalse(transliterator.pinyin(for: "截止频率")?.contains("v") ?? true)
     }
 
     func testCharacterBreakdownIsUniqueAndOrdered() {
         let readings = PinyinTransliterator().breakdown(for: "音量 音高")
         XCTAssertEqual(readings.map(\.character), ["音", "量", "高"])
         XCTAssertEqual(readings.first?.pinyin, "yīn")
+        XCTAssertNil(readings.first?.word, "A reading that matches the isolated one needs no context")
+    }
+
+    func testCharacterBreakdownUsesTheReadingInTheWord() throws {
+        let readings = PinyinTransliterator().breakdown(for: "我们去银行 行走")
+        let hang = try XCTUnwrap(readings.first { $0.character == "行" })
+        XCTAssertEqual(hang.pinyin, "háng", "A repeated character keeps its first reading")
+        XCTAssertEqual(hang.word, "银行")
+        XCTAssertEqual(hang.isolatedPinyin, "xíng")
+        XCTAssertEqual(hang.spokenText, "银行", "Speaking the word keeps the voice on the right reading")
+        XCTAssertEqual(readings.first { $0.character == "银" }?.spokenText, "银")
+        XCTAssertEqual(readings.filter { $0.character == "行" }.count, 1)
+
+        let music = PinyinTransliterator().breakdown(for: "音乐")
+        XCTAssertEqual(music.map(\.pinyin), ["yīn", "yuè"])
+    }
+
+    func testSyllableSplittingNeedsAConsistentReading() {
+        XCTAssertEqual(PinyinTransliterator.split("yínháng", guidedBy: ["yín", "xíng"]), ["yín", "háng"])
+        XCTAssertEqual(PinyinTransliterator.split("xīān", guidedBy: ["xī", "ān"]), ["xī", "ān"])
+        XCTAssertEqual(PinyinTransliterator.split("nuǎnhuo", guidedBy: ["nuǎn", "hé"]), ["nuǎn", "huo"])
+        XCTAssertNil(PinyinTransliterator.split("abcdef", guidedBy: ["xx", "yy", "zz"]), "Two unknown syllables are ambiguous")
+        XCTAssertNil(PinyinTransliterator.split("huífàng", guidedBy: ["huí", nil]))
+        XCTAssertNil(PinyinTransliterator.split("yīn", guidedBy: ["yīn", "yuè"]), "A short reading must not be stretched")
+        XCTAssertEqual(PinyinTransliterator.joinedWord(["dì", "èr"]), "dì'èr")
+        XCTAssertEqual(PinyinTransliterator.normalizedTranscription("lv\u{300}"), "lǜ")
     }
 
     func testLanguageDetectionHandlesChineseEnglishAndFrench() {
@@ -108,7 +158,7 @@ final class LearningEngineTests: XCTestCase {
         XCTAssertEqual(knowledge.targetLanguage, "zh-Hans")
 
         let response = try await engine.process(LearningRequest(text: "LFO 相位", knowledge: knowledge, applicationContext: nil, source: .cursor))
-        XCTAssertEqual(response.pinyin, "LFO xiāng wèi")
+        XCTAssertEqual(response.pinyin, "LFO xiàngwèi")
         XCTAssertEqual(response.glossaryMatches.map(\.entry.id), ["lfo", "phase"])
         XCTAssertEqual(response.characterBreakdown.map(\.character), ["相", "位"])
         XCTAssertEqual(response.translationPlan?.targetLanguage, "en")

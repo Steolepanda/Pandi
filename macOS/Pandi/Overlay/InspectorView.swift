@@ -35,13 +35,26 @@ struct InspectorView: View {
 
                 GroupBox("Global shortcuts") {
                     VStack(alignment: .leading, spacing: 5) {
-                        ForEach(ShortcutDefinition.defaults, id: \.identifier) { definition in
+                        ForEach(ShortcutDefinition.definitions(learnUnderCursor: settings.learnUnderCursorShortcut), id: \.identifier) { definition in
                             ShortcutStatusRow(
                                 label: definition.label,
                                 title: definition.command.title,
                                 state: coordinator.shortcutState(for: definition.command)
                             )
                         }
+                        HStack(spacing: 8) {
+                            Picker("Learn Under Cursor keys", selection: $settings.learnUnderCursorShortcut) {
+                                ForEach(LearnUnderCursorShortcut.allCases) { choice in
+                                    Text(choice.label).tag(choice)
+                                }
+                            }
+                            .pickerStyle(.menu)
+                            .fixedSize()
+                            Text("Option–Space is also the default in ChatGPT, Raycast, and Alfred.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        .padding(.top, 3)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, 3)

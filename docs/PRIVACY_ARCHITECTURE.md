@@ -8,6 +8,7 @@ Pandi is local-first by construction.
 On-screen UI → macOS Accessibility APIs → in-memory diagnostic result
 On-screen UI → bounded or user-selected ScreenCaptureKit image → local Vision OCR → in-memory text result
 Recognized text → clipboard (Shift–Command–2 only)
+Clipboard text → learning card (Learn Clipboard only, when chosen from the menu or inspector)
 Recognized text → on-device language detection, pinyin, glossary lookup → learning card
 Recognized text → Apple Translation framework (on device, macOS 15+) → learning card
 Clicked Han character → installed macOS Mandarin voice → local audio playback
@@ -24,6 +25,8 @@ Pandi makes no network requests. It does not use cloud AI, analytics, telemetry,
 - macOS 14 and newer use ScreenCaptureKit single-frame capture; a CoreGraphics compatibility path is retained for macOS 13 only.
 - The image is passed directly to Vision and kept only in memory. The debug UI may hold the last image while the app is running; it is never written to disk by Pandi.
 - There is no continuous capture and no screenshot archive.
+
+While a learning card is open, Pandi watches key presses only to notice Escape and close the card. Keys are not recorded, and they still reach the app you are typing in. Automatic captures around the pointer leave Pandi's own windows out, so the card is never read back as on-screen text.
 
 ## Logging
 

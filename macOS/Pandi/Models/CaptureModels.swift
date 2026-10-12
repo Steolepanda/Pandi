@@ -112,6 +112,8 @@ struct OCRTextPostProcessor {
 
 protocol ClipboardProviding {
     func copy(_ text: String) throws
+    /// The clipboard's plain text, read only when the user asks to learn it.
+    func text() -> String?
 }
 
 final class ClipboardService: ClipboardProviding {
@@ -129,5 +131,9 @@ final class ClipboardService: ClipboardProviding {
         guard pasteboard.setString(value, forType: .string) else {
             throw CaptureError.clipboardWriteFailed
         }
+    }
+
+    func text() -> String? {
+        pasteboard.string(forType: .string)
     }
 }

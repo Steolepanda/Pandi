@@ -33,8 +33,12 @@ xcodebuild -project Pandi.xcodeproj -scheme PandiLogicTests -configuration Debug
 10. Drag the card by its header (the grip next to the module badge) and confirm it follows the pointer, stays on screen, and keeps the position you chose when the next result arrives in the same card.
 11. Point at a character in the card's **Characters** row and confirm the detail panel shows a short English meaning; characters that belong to a glossary match should also show the module's definition.
 12. Repeatedly learn the same text (Option–Space twice) and confirm the on-device translation appears without leaving "Translating on device…" on screen. If it does stall, confirm the card reports it and the **Try Again** button recovers.
-13. Click a character chip and confirm Mandarin pronunciation and stroke order. Click the same character again, quickly switch characters, replay the animation, and close the card during playback. Confirm speech stops on dismissal and a new learning result clears the previous selection. Check simplified and traditional characters, a character outside the stroke dataset, and Reduce Motion.
-14. Record the exact Ableton version, macOS version, display arrangement, scaling, and result in the findings documents.
+13. With a learning card open over Live (or TextEdit), type and press Space: the keys must reach the app, not the card, including after clicking a chip. Escape closes the card when Accessibility is granted.
+14. Learn text with polyphonic characters (音乐制作, 调制, 银行, 长度) and confirm the pinyin line, the chips, and the "in 银行 · alone: xíng" detail line. Clicking 行 should speak 银行.
+15. Without Accessibility, press Option–Space; without Screen Recording, press Shift–Command–2: each shows a short message at the bottom of the screen even with the inspector closed. Choose **Learn Clipboard** with Chinese text on the clipboard and with an empty clipboard.
+16. Leave a card open, point at text just below it, and press Option–Space: the OCR result must come from the app, never from the card.
+17. Click a character chip and confirm Mandarin pronunciation and stroke order. Click the same character again, quickly switch characters, replay the animation, and close the card during playback. Confirm speech stops on dismissal and a new learning result clears the previous selection. Check simplified and traditional characters, a character outside the stroke dataset, and Reduce Motion.
+18. Record the exact Ableton version, macOS version, display arrangement, scaling, and result in the findings documents.
 
 ## Coordinate testing
 
@@ -42,9 +46,10 @@ Test the primary display, a display arranged above/below the primary display, Re
 
 ## Known prototype limitations
 
-- Shortcuts are Option–Space (learn under cursor), Shift–Command–1 (learn selection), and Shift–Command–2 (capture text); they are defined in `ShortcutDefinition.defaults` and not yet user-configurable.
+- Shortcuts are Option–Space (learn under cursor), Shift–Command–1 (learn selection), and Shift–Command–2 (capture text); they are defined in `ShortcutDefinition.defaults`. Learn Under Cursor can be moved to Control–Option–Space or Shift–Option–Space (`LearnUnderCursorShortcut`, persisted in `PandiSettings`); a free-form shortcut recorder does not exist yet.
 - OCR recognition languages default to English (`en-US`), French (`fr-FR`), Simplified Chinese (`zh-Hans`), and Traditional Chinese (`zh-Hant`) with Vision language detection enabled; there is not yet a preferences UI.
-- Pinyin for polyphonic characters in the per-character breakdown is the isolated reading and can differ from the contextual reading shown above it.
+- Pinyin comes from `CFStringTokenizer`'s word segmentation (`kCFStringTokenizerAttributeLatinTranscription`), with the zh-Hans or zh-Hant dictionary chosen by `HanVariant`. A segmentation mistake can still produce a wrong reading. A character that appears more than once in the breakdown keeps the reading of its first occurrence, and a word whose reading cannot be split unambiguously falls back to isolated readings for its chips.
+- Option–Space is also the default shortcut of ChatGPT, Raycast, and Alfred. Carbon hot keys do not report a conflict with another app, so the inspector can show "registered" while both apps respond; the inspector's Learn Under Cursor picker is the way out.
 - The debug window retains the most recent in-memory capture while open so the boxes can be inspected.
 - Shared builds use ad-hoc signing; an ignored local configuration can select your Apple Development certificate. CI builds with `CODE_SIGNING_ALLOWED=NO`.
 

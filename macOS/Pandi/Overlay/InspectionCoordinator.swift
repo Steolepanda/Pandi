@@ -23,13 +23,7 @@ struct InspectionRecord {
     }
 }
 
-struct CopyEvent {
-    let text: String
-    /// Captured Quartz global rectangle, used to place the confirmation.
-    let region: CGRect
-}
-
-/// Runs Pandi's three commands and publishes their results. Settings and
+/// Runs Pandi's four commands and publishes their results. Settings and
 /// modules are owned by `PandiSettings` and `ModuleManager`, which views
 /// observe directly; this type only orchestrates.
 @MainActor
@@ -41,8 +35,10 @@ final class InspectionCoordinator: ObservableObject {
     @Published private(set) var isAbletonRunning = false
     @Published private(set) var shortcutStates: [PandiCommand: ShortcutRegistrationState] = [:]
 
-    /// Fires after Shift–Command–2 copies text, when confirmations are enabled.
-    let copiedText = PassthroughSubject<CopyEvent, Never>()
+    /// Copy confirmations (when enabled) and problems for the HUD. Shortcuts
+    /// usually run with the inspector closed, so its status line alone would
+    /// leave a failed command looking like it did nothing.
+    let notices = PassthroughSubject<HUDNotice, Never>()
 
     let settings: PandiSettings
     let modules: ModuleManager
@@ -54,6 +50,7 @@ final class InspectionCoordinator: ObservableObject {
     private let targetResolver: TargetOCRResolver
     private let learningEngine: LearningEngine
     private let learningPanel: LearningPanelController
+    private let clipboard: ClipboardProviding
     private var inspectionGeneration = 0
 
     init(
@@ -70,11 +67,13 @@ final class InspectionCoordinator: ObservableObject {
         self.accessibility = accessibility
         self.capture = capture
         self.learningEngine = learningEngine
+        self.clipboard = clipboard
         let pipeline = OCRCapturePipeline(capture: capture, ocr: ocr)
         captureCoordinator = CaptureCoordinator(pipeline: pipeline, clipboard: clipboard)
         resolver = CursorContextResolver(accessibility: accessibility, capture: capture, ocr: ocr)
         targetResolver = TargetOCRResolver(recognitionLanguages: ocr.recognitionLanguages)
         learningPanel = LearningPanelController(clipboard: clipboard)
+        status = "Ready. \(settings.learnUnderCursorShortcut.label) learns under the cursor; Shift–Command–1 learns a selection; Shift–Command–2 copies selected text."
         refreshPermissions()
     }
 
@@ -152,6 +151,7 @@ final class InspectionCoordinator: ObservableObject {
         case .learnUnderCursor: learnUnderCursor()
         case .learnSelection: learnSelection()
         case .captureText: captureText()
+        case .learnClipboard: learnClipboard()
         }
     }
 
@@ -164,7 +164,7 @@ final class InspectionCoordinator: ObservableObject {
         status = "Inspecting at \(Int(pointer.x)), \(Int(pointer.y))…"
 
         guard isAccessibilityTrusted else {
-            status = "Accessibility permission is required before inspecting the element under the pointer."
+            report("Learn Under Cursor needs Accessibility access. Enable Pandi in System Settings → Privacy & Security → Accessibility.", near: pointer)
             return
         }
 
@@ -207,22 +207,42 @@ final class InspectionCoordinator: ObservableObject {
     /// inspector as a `targetOCR` result.
     func captureText() {
         beginSelection(named: "Capture Text") { [weak self] region, generation in
-            guard let self,
-                  let capture = await captureSelection(region: region, intent: .clipboard, generation: generation) else { return }
+            guard let self else { return }
+            let center = CGPoint(x: region.midX, y: region.midY)
+            guard let capture = await captureSelection(region: region, intent: .clipboard, generation: generation) else {
+                if generation == inspectionGeneration { report(status, near: center) }
+                return
+            }
             guard capture.hasUsableText else {
-                status = "Capture Text found no text in the selected region."
+                report("Capture Text found no text in the selected region.", near: center)
                 return
             }
             do {
                 try captureCoordinator.copy(capture)
                 status = "Copied \(capture.text.count) characters to the clipboard."
                 if settings.showTextSniperConfirmation {
-                    copiedText.send(CopyEvent(text: capture.text, region: capture.frame?.region ?? region))
+                    notices.send(HUDNotice(kind: .copied, text: capture.text, location: center))
                 }
             } catch {
-                status = "Capture Text failed: \(error.localizedDescription)"
+                report("Capture Text failed: \(error.localizedDescription)", near: center)
             }
         }
+    }
+
+    /// Learn Clipboard: a learning card for text the user copied, with no
+    /// screen capture or Accessibility lookup. The card opens at the pointer.
+    func learnClipboard() {
+        inspectionGeneration += 1
+        let generation = inspectionGeneration
+        let pointer = CoordinateSpace.globalScreenPoint()
+        let anchor = CGRect(x: pointer.x - 8, y: pointer.y - 8, width: 16, height: 16)
+        guard let text = clipboard.text()?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else {
+            status = "The clipboard has no text to learn."
+            learningPanel.show(.message("The clipboard has no text to learn. Copy some text, then choose Learn Clipboard again."), moduleLabel: activeModuleLabel, near: anchor)
+            return
+        }
+        status = "Learning clipboard text."
+        Task { await learn(text, source: .clipboard, anchor: anchor, generation: generation) }
     }
 
     // MARK: Shared flow
@@ -233,7 +253,7 @@ final class InspectionCoordinator: ObservableObject {
     ) {
         refreshPermissions()
         guard isScreenCapturePermitted else {
-            status = "\(name) needs Screen Recording permission. Enable it in System Settings → Privacy & Security → Screen Recording."
+            report("\(name) needs Screen Recording access. Enable Pandi in System Settings → Privacy & Security → Screen Recording.", near: CoordinateSpace.globalScreenPoint())
             return
         }
         learningPanel.dismiss()
@@ -292,6 +312,12 @@ final class InspectionCoordinator: ObservableObject {
             guard generation == inspectionGeneration else { return }
             learningPanel.show(.message("Pandi could not analyse this text: \(error.localizedDescription)"), moduleLabel: activeModuleLabel, near: anchor)
         }
+    }
+
+    /// Puts a problem in the status line and on the HUD.
+    private func report(_ message: String, near location: CGPoint) {
+        status = message
+        notices.send(HUDNotice(kind: .problem, text: message, location: location))
     }
 
     private func record(_ inspection: InspectionRecord) {
