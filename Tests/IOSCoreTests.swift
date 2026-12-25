@@ -144,4 +144,13 @@ final class IOSCoreTests: XCTestCase {
         ledger.record(.saved, suggestion: result, moduleID: "general", at: Date(timeIntervalSince1970: 102))
         XCTAssertEqual(ledger.reviewQueue.first?.chinese, "咖啡")
     }
+
+    func testCapitalizesOnlyAtSentenceStarts() {
+        for text in ["", " ", "Hello.\n", "Done. ", "Really?  ", "He said “no.” ", "我喜欢。", "好！"] {
+            XCTAssertTrue(SentenceCapitalization.startsSentence(after: text), text)
+        }
+        for text in ["as ", "ice", "3.", "Hello, ", "我很喜欢吃", "我很喜欢吃 ", "Hi"] {
+            XCTAssertFalse(SentenceCapitalization.startsSentence(after: text), text)
+        }
+    }
 }

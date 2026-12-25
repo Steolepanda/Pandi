@@ -17,6 +17,7 @@ final class KeyboardViewController: UIInputViewController {
     private var knowledge = ModuleKnowledgeBuilder.build(activeModule: BuiltInModules.general, modules: [BuiltInModules.general])
     private var inputMode = InputMode.latin
     private var isShifted = true
+    private var lastShiftContext: String?
     private var composition = ""
     private var currentSuggestion: VocabularySuggestion?
     private var activeReplacement: String?
@@ -73,6 +74,7 @@ final class KeyboardViewController: UIInputViewController {
         guard composition.isEmpty else { return }
         reloadSharedStateIfPermitted()
         scheduleAnalysis()
+        updateAutomaticShift()
     }
 
     override func selectionDidChange(_ textInput: UITextInput?) {
@@ -279,9 +281,15 @@ final class KeyboardViewController: UIInputViewController {
         var configuration = UIButton.Configuration.plain()
         configuration.contentInsets = NSDirectionalEdgeInsets(top: 4, leading: 5, bottom: 4, trailing: 5)
         configuration.background.backgroundColor = UIColor.systemBackground
+        // A configured button ignores `titleLabel.font`, so set the font here.
+        configuration.titleLineBreakMode = .byClipping
+        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            outgoing.font = .systemFont(ofSize: 10, weight: .semibold)
+            return outgoing
+        }
         button.configuration = configuration
         button.setTitle(title, for: .normal)
-        button.titleLabel?.font = .systemFont(ofSize: 10, weight: .semibold)
         button.layer.cornerRadius = 5
         button.addTarget(self, action: selector, for: .touchUpInside)
         return button
@@ -380,8 +388,16 @@ final class KeyboardViewController: UIInputViewController {
             beforeInput: textDocumentProxy.documentContextBeforeInput ?? "",
             afterInput: textDocumentProxy.documentContextAfterInput ?? "",
             selectedText: textDocumentProxy.selectedText,
-            documentIdentifier: textDocumentProxy.documentIdentifier.uuidString
+            documentIdentifier: currentDocumentIdentifier
         )
+    }
+
+    /// UIKit declares `documentIdentifier` as nonnull, but it is nil until the host
+    /// document is attached (for example during `viewDidLoad`), and bridging that nil
+    /// to `UUID` traps. Read it through Objective-C so a missing value stays nil.
+    private var currentDocumentIdentifier: String? {
+        let getter = #selector(getter: UITextDocumentProxy.documentIdentifier)
+        return (textDocumentProxy.perform(getter)?.takeUnretainedValue() as? UUID)?.uuidString
     }
 
     private func recordShownIfNeeded(_ suggestion: VocabularySuggestion) {
@@ -671,6 +687,7 @@ final class KeyboardViewController: UIInputViewController {
         }
         textDocumentProxy.deleteBackward()
         scheduleAnalysis()
+        updateAutomaticShift()
     }
 
     @objc private func backspaceTouchDown() {
@@ -689,9 +706,8 @@ final class KeyboardViewController: UIInputViewController {
     private func insertSpace() {
         if inputMode == .pinyin, !composition.isEmpty { finishCompositionAsPinyin() }
         textDocumentProxy.insertText(" ")
-        isShifted = true
         scheduleAnalysis()
-        refreshShiftKey()
+        updateAutomaticShift()
     }
 
     private func insertPunctuation() {
@@ -709,8 +725,22 @@ final class KeyboardViewController: UIInputViewController {
     private func insertReturn() {
         if inputMode == .pinyin, !composition.isEmpty { finishCompositionAsPinyin() }
         textDocumentProxy.insertText("\n")
-        isShifted = true
         scheduleAnalysis()
+        updateAutomaticShift()
+    }
+
+    /// Follows the text before the cursor. An unchanged context is skipped so a late
+    /// callback cannot undo a Shift the user just tapped.
+    private func updateAutomaticShift() {
+        let context = textDocumentProxy.documentContextBeforeInput ?? ""
+        guard context != lastShiftContext else { return }
+        lastShiftContext = context
+        switch textDocumentProxy.autocapitalizationType ?? .sentences {
+        case .none: isShifted = false
+        case .allCharacters: isShifted = true
+        case .words: isShifted = context.last?.isWhitespace ?? true
+        default: isShifted = SentenceCapitalization.startsSentence(after: context)
+        }
         refreshShiftKey()
     }
 

@@ -339,3 +339,20 @@ public struct TypingContextAnalyzer: Sendable {
         value.split(whereSeparator: { $0.isWhitespace }).count
     }
 }
+
+/// Decides whether the next typed letter starts a sentence.
+public enum SentenceCapitalization {
+    public static func startsSentence(after text: String) -> Bool {
+        var rest = Substring(text)
+        var sawSpace = false
+        while let last = rest.last, last.isWhitespace {
+            if last.isNewline { return true }
+            sawSpace = true
+            rest.removeLast()
+        }
+        while let last = rest.last, "\"'”’)]）】」』".contains(last) { rest.removeLast() }
+        guard let last = rest.last else { return true }
+        // Chinese sentence marks need no following space; "3.5" and "e.g" do.
+        return "。！？".contains(last) || (sawSpace && ".!?".contains(last))
+    }
+}
