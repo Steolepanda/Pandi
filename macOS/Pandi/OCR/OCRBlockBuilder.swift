@@ -1,4 +1,5 @@
 import CoreGraphics
+import PandiCore
 
 struct OCRTextJoiner {
     private let punctuationWithoutLeadingSpace: Set<Character> = [

@@ -15,7 +15,7 @@ struct InspectorView: View {
                     }
                     Spacer()
                     HStack(spacing: 8) {
-                        ForEach(PandiCommand.allCases, id: \.self) { command in
+                        ForEach([PandiCommand.learnUnderCursor, .learnSelection, .learnScreenRegion, .captureText, .learnClipboard], id: \.self) { command in
                             Button(command.title) { coordinator.perform(command) }
                         }
                     }
@@ -35,21 +35,18 @@ struct InspectorView: View {
 
                 GroupBox("Global shortcuts") {
                     VStack(alignment: .leading, spacing: 5) {
-                        ForEach(ShortcutDefinition.definitions(learnUnderCursor: settings.learnUnderCursorShortcut), id: \.identifier) { definition in
+                        ForEach(ShortcutDefinition.definitions(from: settings.shortcuts), id: \.identifier) { definition in
                             ShortcutStatusRow(
                                 label: definition.label,
-                                title: definition.command.title,
+                                title: definition.command.name,
                                 state: coordinator.shortcutState(for: definition.command)
                             )
                         }
                         HStack(spacing: 8) {
-                            Picker("Learn Under Cursor keys", selection: $settings.learnUnderCursorShortcut) {
-                                ForEach(LearnUnderCursorShortcut.allCases) { choice in
-                                    Text(choice.label).tag(choice)
-                                }
+                            Button("Change Shortcuts…") {
+                                NSApp.sendAction(#selector(AppDelegate.showSettings), to: nil, from: nil)
                             }
-                            .pickerStyle(.menu)
-                            .fixedSize()
+                            .controlSize(.small)
                             Text("Option–Space is also the default in ChatGPT, Raycast, and Alfred.")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
@@ -64,6 +61,10 @@ struct InspectorView: View {
                     Button("Request Accessibility") { coordinator.askForAccessibility() }
                     Button("Request Screen Recording") { coordinator.askForScreenCapture() }
                     Button("Refresh") { coordinator.refreshPermissions() }
+                    Spacer()
+                    Button("Settings…") {
+                        NSApp.sendAction(#selector(AppDelegate.showSettings), to: nil, from: nil)
+                    }
                 }
                 .controlSize(.small)
 
@@ -320,7 +321,7 @@ private struct ShortcutStatusRow: View {
                 .foregroundStyle(state == .registered ? .green : .orange)
             Text(label)
                 .font(.system(.caption, design: .monospaced))
-                .frame(width: 130, alignment: .leading)
+                .frame(width: 210, alignment: .leading)
             Text(title)
             Text(state.message)
                 .foregroundStyle(.secondary)

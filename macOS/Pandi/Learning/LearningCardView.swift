@@ -1,4 +1,5 @@
 import SwiftUI
+import PandiCore
 #if canImport(Translation)
 @preconcurrency import Translation
 #endif
@@ -17,6 +18,7 @@ final class LearningCardModel: ObservableObject {
         }
     }
     let pronunciation = ChinesePronunciation()
+    let contextualWordTranslator: ContextualWordTranslating
     @Published var moduleLabel: String
     @Published var maximumCardHeight: CGFloat = 640
     /// Changes for every new phase. The learning card uses it to re-run the
@@ -26,9 +28,14 @@ final class LearningCardModel: ObservableObject {
     var onCopy: (String) -> Void = { _ in }
     var onDragEnded: (Bool) -> Void = { _ in }
 
-    init(phase: Phase, moduleLabel: String) {
+    init(
+        phase: Phase,
+        moduleLabel: String,
+        contextualWordTranslator: ContextualWordTranslating = FoundationModelsWordTranslator()
+    ) {
         self.phase = phase
         self.moduleLabel = moduleLabel
+        self.contextualWordTranslator = contextualWordTranslator
     }
 }
 
@@ -45,10 +52,22 @@ struct LearningCardView: View {
                         case let .message(message):
                             Text(message).foregroundStyle(.secondary)
                         case let .result(response):
-                            ResultView(
-                                response: response, requestID: model.requestID, pronunciation: model.pronunciation,
-                                onShowStrokes: { scroll.scrollTo("stroke-order", anchor: .bottom) }
-                            )
+                            if let plan = response.contextualWordPlan {
+                                ContextualWordContent(
+                                    response: response,
+                                    plan: plan,
+                                    requestID: model.requestID,
+                                    translator: model.contextualWordTranslator,
+                                    pronunciation: model.pronunciation,
+                                    onCopy: model.onCopy,
+                                    onShowStrokes: { scroll.scrollTo("stroke-order", anchor: .bottom) }
+                                )
+                            } else {
+                                ResultView(
+                                    response: response, requestID: model.requestID, pronunciation: model.pronunciation,
+                                    onShowStrokes: { scroll.scrollTo("stroke-order", anchor: .bottom) }
+                                )
+                            }
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -85,7 +104,7 @@ struct LearningCardView: View {
             )
             .help("Drag to move the card")
 
-            if case let .result(response) = model.phase {
+            if case let .result(response) = model.phase, response.contextualWordPlan == nil {
                 Button {
                     model.onCopy(response.originalText)
                 } label: {
@@ -162,6 +181,10 @@ private struct ResultView: View {
                         .lineLimit(4)
                         .textSelection(.enabled)
                 }
+            }
+
+            if let notice = response.contextualNotice {
+                Text(notice).font(.callout).foregroundStyle(.secondary)
             }
 
             if let plan = response.translationPlan {
@@ -353,6 +376,257 @@ private struct GlossaryMatchRow: View {
     private func translationLabel(_ text: String) -> String {
         guard let pinyin = transliterator.pinyin(for: text) else { return text }
         return "\(text) (\(pinyin))"
+    }
+}
+
+@MainActor
+private struct ContextualWordContent: View {
+    private enum State: Equatable {
+        case loading
+        case suggestion(ContextualWordSuggestion)
+        case unavailable(String)
+        case failed(String)
+        case timedOut
+    }
+
+    private struct TaskKey: Equatable {
+        let requestID: UUID
+        let attempt: Int
+    }
+
+    let response: LearningResponse
+    let plan: ContextualWordPlan
+    let requestID: UUID
+    let translator: ContextualWordTranslating
+    @ObservedObject var pronunciation: ChinesePronunciation
+    let onCopy: (String) -> Void
+    let onShowStrokes: () -> Void
+
+    @SwiftUI.State private var state: State = .loading
+    @SwiftUI.State private var attempt = 0
+    @SwiftUI.State private var activeOperation = UUID()
+    @SwiftUI.State private var activeRequestID: UUID?
+    @SwiftUI.State private var timeoutTask: Task<Void, Never>?
+    @SwiftUI.State private var replacementOverride: String?
+    @SwiftUI.State private var showWordOnlyTranslation = false
+
+    private let transliterator = PinyinTransliterator()
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text("\(plan.context.focusText)  →  \(activeReplacement ?? "…")")
+                    .font(.title3.weight(.medium))
+                    .textSelection(.enabled)
+                Text("Using the surrounding sentence · English → \(Locale.current.localizedString(forIdentifier: plan.targetLanguage) ?? plan.targetLanguage)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section(title: "Your sentence") {
+                VStack(alignment: .leading, spacing: 7) {
+                    richSentence(replacement: nil)
+                        .font(.callout)
+                        .textSelection(.enabled)
+                    if let replacement = activeReplacement {
+                        richSentence(replacement: replacement)
+                            .font(.callout.weight(.medium))
+                            .textSelection(.enabled)
+                    }
+                }
+            }
+
+            switch state {
+            case .loading:
+                HStack(spacing: 7) {
+                    ProgressView().controlSize(.small)
+                    Text("Choosing a Chinese word from the context…").foregroundStyle(.secondary)
+                }
+            case let .suggestion(suggestion):
+                suggestionContent(suggestion)
+            case let .unavailable(reason):
+                Text(reason).font(.callout).foregroundStyle(.secondary)
+                wordOnlyFallback
+            case let .failed(message):
+                Text(message).font(.callout).foregroundStyle(.secondary)
+                HStack {
+                    Button("Try Again") { retry() }
+                    wordOnlyFallbackButton
+                }
+            case .timedOut:
+                Text("Contextual translation took too long.").font(.callout).foregroundStyle(.secondary)
+                HStack {
+                    Button("Try Again") { retry() }
+                    wordOnlyFallbackButton
+                }
+            }
+
+            if showWordOnlyTranslation {
+                if let translation = response.translationPlan {
+                    Section(title: "Word-only translation") {
+                        TranslationContent(plan: translation, requestID: requestID)
+                    }
+                } else {
+                    Text("A word-only translation isn't available for this language pair.")
+                        .font(.callout).foregroundStyle(.secondary)
+                }
+            }
+        }
+        .task(id: TaskKey(requestID: requestID, attempt: attempt)) {
+            await makeSuggestion()
+        }
+        .onDisappear {
+            activeOperation = UUID()
+            timeoutTask?.cancel()
+            timeoutTask = nil
+        }
+    }
+
+    @ViewBuilder
+    private func suggestionContent(_ suggestion: ContextualWordSuggestion) -> some View {
+        if suggestion.needsMoreContext {
+            Text("The sentence could fit more than one meaning.")
+                .font(.callout).foregroundStyle(.secondary)
+        }
+        if replacementOverride == nil,
+           (suggestion.needsMoreContext || !suggestion.alternatives.isEmpty),
+           !suggestion.meaningInEnglish.isEmpty {
+            Text(suggestion.meaningInEnglish).font(.callout).foregroundStyle(.secondary)
+        }
+        if !suggestion.alternatives.isEmpty {
+            VStack(alignment: .leading, spacing: 5) {
+                Text("Other possibilities").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                ForEach(suggestion.alternatives, id: \.self) { alternative in
+                    Button {
+                        replacementOverride = alternative
+                    } label: {
+                        HStack {
+                            Text(alternative)
+                            Spacer()
+                            if activeReplacement == alternative {
+                                Image(systemName: "checkmark").foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    .buttonStyle(.borderless)
+                }
+            }
+        }
+
+        HStack(spacing: 8) {
+            Button {
+                if let replacement = activeReplacement { onCopy(replacement) }
+            } label: {
+                Label("Copy word", systemImage: "doc.on.doc")
+            }
+            .buttonStyle(.bordered)
+
+            Button {
+                if let replacement = activeReplacement {
+                    onCopy(plan.context.replacingFocus(with: replacement))
+                }
+            } label: {
+                Label("Copy sentence", systemImage: "text.page")
+            }
+            .buttonStyle(.bordered)
+        }
+
+        if let replacement = activeReplacement, !suggestion.preserveOriginal || replacementOverride != nil {
+            Section(title: "Chinese word") {
+                ResultView(
+                    response: chineseLearningResponse(replacement),
+                    requestID: requestID,
+                    pronunciation: pronunciation,
+                    onShowStrokes: onShowStrokes
+                )
+                .id(replacement)
+            }
+        } else if suggestion.preserveOriginal {
+            Text("Keep this name as written.").font(.callout).foregroundStyle(.secondary)
+        }
+    }
+
+    private var wordOnlyFallback: some View {
+        wordOnlyFallbackButton
+    }
+
+    private var wordOnlyFallbackButton: some View {
+        Button("Translate word only") { showWordOnlyTranslation = true }
+            .controlSize(.small)
+    }
+
+    private var activeReplacement: String? {
+        replacementOverride ?? {
+            guard case let .suggestion(suggestion) = state else { return nil }
+            return suggestion.replacement
+        }()
+    }
+
+    private func richSentence(replacement: String?) -> Text {
+        let focus: String
+        if let replacement {
+            focus = replacement
+        } else {
+            focus = plan.context.focusText
+        }
+        return Text(plan.context.before)
+            + Text(focus).foregroundColor(replacement == nil ? .orange : .primary).bold()
+            + Text(plan.context.after)
+    }
+
+    private func chineseLearningResponse(_ word: String) -> LearningResponse {
+        LearningResponse(
+            originalText: word,
+            moduleID: response.moduleID,
+            detectedLanguage: plan.targetLanguage,
+            pinyin: transliterator.pinyin(for: word),
+            characterBreakdown: transliterator.breakdown(for: word),
+            glossaryMatches: [],
+            translationPlan: nil
+        )
+    }
+
+    private func retry() {
+        activeOperation = UUID()
+        timeoutTask?.cancel()
+        replacementOverride = nil
+        showWordOnlyTranslation = false
+        state = .loading
+        attempt += 1
+    }
+
+    private func makeSuggestion() async {
+        let operation = UUID()
+        activeOperation = operation
+        activeRequestID = requestID
+        state = .loading
+        timeoutTask?.cancel()
+        timeoutTask = Task { @MainActor in
+            do { try await Task.sleep(for: .seconds(30)) } catch { return }
+            guard activeOperation == operation, activeRequestID == requestID, case .loading = state else { return }
+            state = .timedOut
+        }
+        defer {
+            if activeOperation == operation {
+                timeoutTask?.cancel()
+                timeoutTask = nil
+            }
+        }
+
+        do {
+            let suggestion = try await translator.suggest(for: plan)
+            guard !Task.isCancelled, activeOperation == operation, activeRequestID == requestID, case .loading = state else { return }
+            state = .suggestion(suggestion)
+        } catch let error as ContextualWordTranslationError {
+            guard !Task.isCancelled, activeOperation == operation, activeRequestID == requestID, case .loading = state else { return }
+            switch error {
+            case let .unavailable(reason): state = .unavailable(reason)
+            case .invalidResponse: state = .failed(error.localizedDescription)
+            }
+        } catch {
+            guard !Task.isCancelled, activeOperation == operation, activeRequestID == requestID, case .loading = state else { return }
+            state = .failed("Pandi couldn't translate the selected word from its sentence. Try again or translate the word alone.")
+        }
     }
 }
 

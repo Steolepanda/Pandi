@@ -1,5 +1,6 @@
 import XCTest
 @testable import Pandi
+import PandiCore
 
 final class LearningEngineTests: XCTestCase {
     private let engine = LocalLearningEngine(nativeLanguage: "en")
@@ -157,7 +158,7 @@ final class LearningEngineTests: XCTestCase {
         XCTAssertEqual(knowledge.glossary.first?.moduleID, ModuleID("music-production"))
         XCTAssertEqual(knowledge.targetLanguage, "zh-Hans")
 
-        let response = try await engine.process(LearningRequest(text: "LFO 相位", knowledge: knowledge, applicationContext: nil, source: .cursor))
+        let response = try await engine.process(LearningRequest(text: "LFO 相位", knowledge: knowledge, source: .cursor))
         XCTAssertEqual(response.pinyin, "LFO xiàngwèi")
         XCTAssertEqual(response.glossaryMatches.map(\.entry.id), ["lfo", "phase"])
         XCTAssertEqual(response.characterBreakdown.map(\.character), ["相", "位"])

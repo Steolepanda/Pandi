@@ -28,6 +28,12 @@
 	<true/>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_pandi-sync._tcp</string>
+	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Pandi uses the local network to sync your character progress with your other devices when you turn that on. Nothing goes through a server.</string>
 	<key>NSScreenCaptureUsageDescription</key>
 	<string>Pandi reads on-screen text only when you ask it to: a small area around the pointer (Option–Space) or a rectangle you drag (Shift–Command–1 / Shift–Command–2). Text is recognized on this Mac and captures are never saved or sent anywhere.</string>
 </dict>

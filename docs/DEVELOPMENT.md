@@ -29,16 +29,17 @@ xcodebuild -project Pandi.xcodeproj -scheme PandiLogicTests -configuration Debug
 6. Compare the returned text with the red OCR boxes and grouped OCR blocks in the diagnostic image.
 7. Press Shift–Command–2, drag a rectangle around one line, several lines, and an entire paragraph, then verify the clipboard text, that the inspector source is `targetOCR`, and that the selection bounds are visible in diagnostics.
 8. Repeat on a secondary display and press Escape before releasing the mouse.
-9. Press Shift–Command–1 around English and Chinese Live labels; check pinyin, glossary matches, and translation direction in the learning card, and that the card appears next to the selection on the same display.
-10. Drag the card by its header (the grip next to the module badge) and confirm it follows the pointer, stays on screen, and keeps the position you chose when the next result arrives in the same card.
-11. Point at a character in the card's **Characters** row and confirm the detail panel shows a short English meaning; characters that belong to a glossary match should also show the module's definition.
-12. Repeatedly learn the same text (Option–Space twice) and confirm the on-device translation appears without leaving "Translating on device…" on screen. If it does stall, confirm the card reports it and the **Try Again** button recovers.
-13. With a learning card open over Live (or TextEdit), type and press Space: the keys must reach the app, not the card, including after clicking a chip. Escape closes the card when Accessibility is granted.
-14. Learn text with polyphonic characters (音乐制作, 调制, 银行, 长度) and confirm the pinyin line, the chips, and the "in 银行 · alone: xíng" detail line. Clicking 行 should speak 银行.
-15. Without Accessibility, press Option–Space; without Screen Recording, press Shift–Command–2: each shows a short message at the bottom of the screen even with the inspector closed. Choose **Learn Clipboard** with Chinese text on the clipboard and with an empty clipboard.
-16. Leave a card open, point at text just below it, and press Option–Space: the OCR result must come from the app, never from the card.
-17. Click a character chip and confirm Mandarin pronunciation and stroke order. Click the same character again, quickly switch characters, replay the animation, and close the card during playback. Confirm speech stops on dismissal and a new learning result clears the previous selection. Check simplified and traditional characters, a character outside the stroke dataset, and Reduce Motion.
-18. Record the exact Ableton version, macOS version, display arrangement, scaling, and result in the findings documents.
+9. Highlight `ice-cream` in `我很喜欢吃ice-cream。` in TextEdit and a browser editor, then press Shift–Command–1. Check the selected word, Chinese context, pinyin, completed-sentence preview, and both copy actions. Verify that native selection works without Screen Recording and unsupported AX editors fall back to the region overlay.
+10. On macOS 26 with Apple Intelligence available, verify both meanings of `bank` and `light`, the ambiguous `我喜欢light。` case, an instruction-like sentence, and actual response latency. Record model availability and live semantic results separately from mocked tests. On older macOS, verify the card explains the unavailable contextual provider and offers word-only translation.
+11. Drag the card by its header (the grip next to the module badge) and confirm it follows the pointer, stays on screen, and keeps the position you chose when the next result arrives in the same card.
+12. Point at a character in the card's **Characters** row and confirm the detail panel shows a short English meaning; characters that belong to a glossary match should also show the module's definition.
+13. Repeatedly learn the same text (Option–Space twice) and confirm the on-device translation appears without leaving "Translating on device…" on screen. If it does stall, confirm the card reports it and the **Try Again** button recovers.
+14. With a learning card open over Live (or TextEdit), type and press Space: the keys must reach the app, not the card, including after clicking a chip. Escape closes the card when Accessibility is granted.
+15. Learn text with polyphonic characters (音乐制作, 调制, 银行, 长度) and confirm the pinyin line, the chips, and the "in 银行 · alone: xíng" detail line. Clicking 行 should speak 银行.
+16. Without Accessibility, press Option–Space; without Screen Recording, press Shift–Command–2: each shows a short message at the bottom of the screen even with the inspector closed. Choose **Learn Clipboard** with Chinese text on the clipboard and with an empty clipboard.
+17. Leave a card open, point at text just below it, and press Option–Space: the OCR result must come from the app, never from the card.
+18. Click a character chip and confirm Mandarin pronunciation and stroke order. Click the same character again, quickly switch characters, replay the animation, and close the card during playback. Confirm speech stops on dismissal and a new learning result clears the previous selection. Check simplified and traditional characters, a character outside the stroke dataset, and Reduce Motion.
+19. Record the exact Ableton version, macOS version, display arrangement, scaling, and result in the findings documents.
 
 ## Coordinate testing
 
@@ -46,7 +47,7 @@ Test the primary display, a display arranged above/below the primary display, Re
 
 ## Known prototype limitations
 
-- Shortcuts are Option–Space (learn under cursor), Shift–Command–1 (learn selection), and Shift–Command–2 (capture text); they are defined in `ShortcutDefinition.defaults`. Learn Under Cursor can be moved to Control–Option–Space or Shift–Option–Space (`LearnUnderCursorShortcut`, persisted in `PandiSettings`); a free-form shortcut recorder does not exist yet.
+- Shortcuts are Option–Space (learn under cursor), Shift–Command–1 (learn highlighted text or a region), and Shift–Command–2 (capture text); they are defined in `ShortcutDefinition.defaults`. **Learn Screen Region…** is available from the menu and inspector without a default shortcut. Learn Under Cursor can be moved to Control–Option–Space or Shift–Option–Space (`LearnUnderCursorShortcut`, persisted in `PandiSettings`); a free-form shortcut recorder does not exist yet.
 - OCR recognition languages default to English (`en-US`), French (`fr-FR`), Simplified Chinese (`zh-Hans`), and Traditional Chinese (`zh-Hant`) with Vision language detection enabled; there is not yet a preferences UI.
 - Pinyin comes from `CFStringTokenizer`'s word segmentation (`kCFStringTokenizerAttributeLatinTranscription`), with the zh-Hans or zh-Hant dictionary chosen by `HanVariant`. A segmentation mistake can still produce a wrong reading. A character that appears more than once in the breakdown keeps the reading of its first occurrence, and a word whose reading cannot be split unambiguously falls back to isolated readings for its chips.
 - Option–Space is also the default shortcut of ChatGPT, Raycast, and Alfred. Carbon hot keys do not report a conflict with another app, so the inspector can show "registered" while both apps respond; the inspector's Learn Under Cursor picker is the way out.

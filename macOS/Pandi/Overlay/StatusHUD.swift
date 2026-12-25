@@ -6,6 +6,9 @@ import AppKit
 struct HUDNotice: Equatable {
     enum Kind: Equatable {
         case copied
+        /// Added to the Additive Clipboard; the count of captures collected.
+        case added(Int)
+        case info
         case problem
     }
 
@@ -28,17 +31,22 @@ final class StatusHUD {
         let message: String
         switch notice.kind {
         case .copied:
-            let visualText = notice.text.replacingOccurrences(of: "\n", with: " ↩ ")
-            message = "Copied: \(visualText.prefix(80))\(visualText.count > 80 ? "…" : "")"
-        case .problem:
+            message = "Copied: \(Self.preview(notice.text))"
+        case let .added(count):
+            message = "Added (\(count) collected): \(Self.preview(notice.text))"
+        case .info, .problem:
             message = notice.text
         }
 
-        let icon = NSImageView(image: NSImage(
-            systemSymbolName: notice.kind == .copied ? "checkmark.circle.fill" : "exclamationmark.triangle.fill",
-            accessibilityDescription: nil
-        ) ?? NSImage())
-        icon.contentTintColor = notice.kind == .copied ? .systemGreen : .systemYellow
+        let symbol: String
+        let tint: NSColor
+        switch notice.kind {
+        case .copied, .added: (symbol, tint) = ("checkmark.circle.fill", .systemGreen)
+        case .info: (symbol, tint) = ("info.circle.fill", .systemBlue)
+        case .problem: (symbol, tint) = ("exclamationmark.triangle.fill", .systemYellow)
+        }
+        let icon = NSImageView(image: NSImage(systemSymbolName: symbol, accessibilityDescription: nil) ?? NSImage())
+        icon.contentTintColor = tint
         icon.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 15, weight: .medium)
 
         let label = NSTextField(wrappingLabelWithString: message)
@@ -46,10 +54,10 @@ final class StatusHUD {
         label.textColor = .white
         label.preferredMaxLayoutWidth = Self.maximumWidth - 64
         switch notice.kind {
-        case .copied:
+        case .copied, .added:
             label.maximumNumberOfLines = 1
             label.lineBreakMode = .byTruncatingTail
-        case .problem:
+        case .info, .problem:
             // Truncating line-break modes turn wrapping off, so problems wrap
             // by word and only the last visible line is truncated.
             label.maximumNumberOfLines = 3
@@ -105,7 +113,18 @@ final class StatusHUD {
             }
         }
         self.dismissal = dismissal
-        // Problems take longer to read than a copy confirmation.
-        DispatchQueue.main.asyncAfter(deadline: .now() + (notice.kind == .copied ? 1.8 : 3.5), execute: dismissal)
+        // Problems and notes take longer to read than a copy confirmation.
+        let duration: TimeInterval
+        switch notice.kind {
+        case .copied, .added: duration = 1.8
+        case .info: duration = 2.6
+        case .problem: duration = 3.5
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + duration, execute: dismissal)
+    }
+
+    private static func preview(_ text: String) -> String {
+        let visualText = text.replacingOccurrences(of: "\n", with: " ↩ ")
+        return "\(visualText.prefix(80))\(visualText.count > 80 ? "…" : "")"
     }
 }

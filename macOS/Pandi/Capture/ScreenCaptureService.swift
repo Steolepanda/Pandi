@@ -10,6 +10,8 @@ protocol ScreenCapturing: Sendable {
     /// Heuristic capture that may be constrained to the owning app's window.
     /// Pandi's own windows (the learning card, the inspector) are left out.
     func capture(region: CGRect, anchor: CGPoint, windowOwnerPID: pid_t?) async -> CaptureFrame?
+    /// Context capture requires a known, containing application window.
+    func captureContext(region: CGRect, anchor: CGPoint, windowOwnerPID: pid_t?) async -> CaptureFrame?
     /// Exact user-selected region, only clamped to its display. It captures
     /// what the user sees, including Pandi's windows.
     func captureExact(region: CGRect, anchor: CGPoint) async -> CaptureFrame?
@@ -51,6 +53,19 @@ final class ScreenCaptureService: ScreenCapturing {
         let region = CoordinateSpace.clamp(boundedToWindow ?? requested, to: displayBounds)
         // A learning card left open near the pointer must not be read back as
         // the text under the pointer.
+        guard let image = await captureImage(region: region, displayID: displayID, excludingOwnWindows: true) else { return nil }
+        return CaptureFrame(image: image, region: region, displayBounds: displayBounds, ownerWindowBounds: windowBounds)
+    }
+
+    func captureContext(region requested: CGRect, anchor: CGPoint, windowOwnerPID: pid_t?) async -> CaptureFrame? {
+        guard let windowOwnerPID else { return nil }
+        let displayID = Self.displayID(containing: anchor)
+        let displayBounds = CGDisplayBounds(displayID)
+        guard let windowBounds = boundsOfWindow(ownedBy: windowOwnerPID, containing: anchor) else { return nil }
+        let safeBounds = windowBounds.intersection(displayBounds)
+        guard !safeBounds.isNull, !safeBounds.isEmpty else { return nil }
+        let region = CoordinateSpace.clamp(requested, to: safeBounds)
+        guard !region.isNull, region.width >= 80, region.height >= 60 else { return nil }
         guard let image = await captureImage(region: region, displayID: displayID, excludingOwnWindows: true) else { return nil }
         return CaptureFrame(image: image, region: region, displayBounds: displayBounds, ownerWindowBounds: windowBounds)
     }

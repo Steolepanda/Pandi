@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import PandiCore
 
 /// Shows the learning card in a floating, non-activating panel next to the
 /// text being learned. The frontmost app stays active and keeps the keyboard:
@@ -18,9 +19,14 @@ final class LearningPanelController {
     /// of snapping back to the anchor. Reset when the card is dismissed.
     private var hasUserMoved = false
     private let clipboard: ClipboardProviding
+    private let contextualWordTranslator: ContextualWordTranslating
 
-    init(clipboard: ClipboardProviding = ClipboardService()) {
+    init(
+        clipboard: ClipboardProviding = ClipboardService(),
+        contextualWordTranslator: ContextualWordTranslating = FoundationModelsWordTranslator()
+    ) {
         self.clipboard = clipboard
+        self.contextualWordTranslator = contextualWordTranslator
     }
 
     var isVisible: Bool { panel?.isVisible == true }
@@ -35,7 +41,11 @@ final class LearningPanelController {
             return
         }
 
-        let model = LearningCardModel(phase: phase, moduleLabel: moduleLabel)
+        let model = LearningCardModel(
+            phase: phase,
+            moduleLabel: moduleLabel,
+            contextualWordTranslator: contextualWordTranslator
+        )
         model.onClose = { [weak self] in self?.dismiss() }
         model.onCopy = { [weak self] text in try? self?.clipboard.copy(text) }
         model.onDragEnded = { [weak self] didMove in
@@ -55,7 +65,9 @@ final class LearningPanelController {
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = true
-        panel.level = .floating
+        // Ableton's context menus use a popup-menu window level, which can
+        // otherwise cover the learning card when it overlaps the pointer.
+        panel.level = .popUpMenu
         panel.isMovable = true
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false

@@ -1,43 +1,48 @@
 import Foundation
 
-struct ModuleID: Hashable, Codable, Sendable, CustomStringConvertible {
-    let rawValue: String
+public struct ModuleID: Hashable, Codable, Sendable, CustomStringConvertible {
+    public let rawValue: String
 
-    init(_ rawValue: String) {
+    public init(_ rawValue: String) {
         self.rawValue = rawValue
     }
 
-    init(from decoder: Decoder) throws {
+    public init(from decoder: Decoder) throws {
         let container = try decoder.singleValueContainer()
         self.rawValue = try container.decode(String.self)
     }
 
-    func encode(to encoder: Encoder) throws {
+    public func encode(to encoder: Encoder) throws {
         var container = encoder.singleValueContainer()
         try container.encode(rawValue)
     }
 
-    var description: String { rawValue }
+    public var description: String { rawValue }
 }
 
-struct LocalizedText: Codable, Hashable, Identifiable, Sendable {
-    let language: String
-    let text: String
+public struct LocalizedText: Codable, Hashable, Identifiable, Sendable {
+    public let language: String
+    public let text: String
 
-    var id: String { "\(language):\(text)" }
+    public var id: String { "\(language):\(text)" }
+
+    public init(language: String, text: String) {
+        self.language = language
+        self.text = text
+    }
 }
 
-struct GlossaryEntry: Codable, Hashable, Identifiable, Sendable {
-    let id: String
-    let term: String
-    let language: String
-    let translations: [LocalizedText]
-    let definition: String?
-    let domainDefinition: String?
-    let aliases: [String]
-    let tags: [String]
+public struct GlossaryEntry: Codable, Hashable, Identifiable, Sendable {
+    public let id: String
+    public let term: String
+    public let language: String
+    public let translations: [LocalizedText]
+    public let definition: String?
+    public let domainDefinition: String?
+    public let aliases: [String]
+    public let tags: [String]
 
-    init(
+    public init(
         id: String,
         term: String,
         language: String,
@@ -63,7 +68,7 @@ struct GlossaryEntry: Codable, Hashable, Identifiable, Sendable {
 
     /// `translations`, `aliases`, and `tags` may be omitted in hand-written
     /// glossary files; they default to empty lists.
-    init(from decoder: Decoder) throws {
+    public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decode(String.self, forKey: .id)
         term = try container.decode(String.self, forKey: .term)
@@ -76,22 +81,24 @@ struct GlossaryEntry: Codable, Hashable, Identifiable, Sendable {
     }
 }
 
-struct ModuleContext: Codable, Hashable, Sendable {
-    let text: String
+public struct ModuleContext: Codable, Hashable, Sendable {
+    public let text: String
+
+    public init(text: String) { self.text = text }
 }
 
-struct ModuleManifest: Codable, Hashable, Sendable {
-    let schemaVersion: Int
-    let id: ModuleID
-    let name: String
-    let version: String
-    let icon: String
-    let description: String
-    let supportedSourceLanguages: [String]
-    let targetLanguage: String
-    let baseModuleID: ModuleID?
+public struct ModuleManifest: Codable, Hashable, Sendable {
+    public let schemaVersion: Int
+    public let id: ModuleID
+    public let name: String
+    public let version: String
+    public let icon: String
+    public let description: String
+    public let supportedSourceLanguages: [String]
+    public let targetLanguage: String
+    public let baseModuleID: ModuleID?
 
-    init(
+    public init(
         schemaVersion: Int = 1,
         id: ModuleID,
         name: String,
@@ -114,21 +121,21 @@ struct ModuleManifest: Codable, Hashable, Sendable {
     }
 }
 
-struct LearningModule: Codable, Hashable, Identifiable, Sendable {
-    let manifest: ModuleManifest
-    let glossary: [GlossaryEntry]
-    let context: ModuleContext?
-    let isBuiltIn: Bool
-    var isEnabled: Bool
+public struct LearningModule: Codable, Hashable, Identifiable, Sendable {
+    public let manifest: ModuleManifest
+    public let glossary: [GlossaryEntry]
+    public let context: ModuleContext?
+    public let isBuiltIn: Bool
+    public var isEnabled: Bool
 
-    var id: ModuleID { manifest.id }
-    var name: String { manifest.name }
-    var icon: String { manifest.icon }
-    var version: String { manifest.version }
-    var description: String { manifest.description }
-    var baseModuleID: ModuleID? { manifest.baseModuleID }
+    public var id: ModuleID { manifest.id }
+    public var name: String { manifest.name }
+    public var icon: String { manifest.icon }
+    public var version: String { manifest.version }
+    public var description: String { manifest.description }
+    public var baseModuleID: ModuleID? { manifest.baseModuleID }
 
-    init(
+    public init(
         manifest: ModuleManifest,
         glossary: [GlossaryEntry] = [],
         context: ModuleContext? = nil,
@@ -144,18 +151,41 @@ struct LearningModule: Codable, Hashable, Identifiable, Sendable {
 }
 
 /// A glossary entry together with the module that supplied it.
-struct ScopedGlossaryEntry: Equatable, Sendable {
-    let moduleID: ModuleID
-    let entry: GlossaryEntry
+public struct ScopedGlossaryEntry: Codable, Equatable, Sendable {
+    public let moduleID: ModuleID
+    public let entry: GlossaryEntry
+
+    public init(moduleID: ModuleID, entry: GlossaryEntry) {
+        self.moduleID = moduleID
+        self.entry = entry
+    }
 }
 
 /// Immutable snapshot of what the active module knows, handed to the
 /// learning engine so it never touches `ModuleManager` state directly.
-struct ModuleKnowledge: Equatable, Sendable {
-    let moduleID: ModuleID
-    let moduleName: String
-    let targetLanguage: String
-    let supportedSourceLanguages: [String]
+public struct ModuleKnowledge: Codable, Equatable, Sendable {
+    public let moduleID: ModuleID
+    public let moduleName: String
+    public let targetLanguage: String
+    public let supportedSourceLanguages: [String]
     /// Active module entries first, then each base module in order.
-    let glossary: [ScopedGlossaryEntry]
+    public let glossary: [ScopedGlossaryEntry]
+    /// Short domain notes, with the active module first.
+    public let moduleContext: [String]
+
+    public init(
+        moduleID: ModuleID,
+        moduleName: String,
+        targetLanguage: String,
+        supportedSourceLanguages: [String],
+        glossary: [ScopedGlossaryEntry],
+        moduleContext: [String]
+    ) {
+        self.moduleID = moduleID
+        self.moduleName = moduleName
+        self.targetLanguage = targetLanguage
+        self.supportedSourceLanguages = supportedSourceLanguages
+        self.glossary = glossary
+        self.moduleContext = moduleContext
+    }
 }

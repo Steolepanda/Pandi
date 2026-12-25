@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import PandiCore
 
 /// The most recent perception result plus everything the inspector needs to
 /// explain it. Replaced as a whole so the diagnostics never mix two captures.
@@ -28,7 +29,7 @@ struct InspectionRecord {
 /// observe directly; this type only orchestrates.
 @MainActor
 final class InspectionCoordinator: ObservableObject {
-    @Published var status = "Ready. Option–Space learns under the cursor; Shift–Command–1 learns a selection; Shift–Command–2 copies selected text."
+    @Published var status = "Ready. Option–Space learns under the cursor; Shift–Command–1 learns highlighted text or a screen region; Shift–Command–2 copies selected text."
     @Published private(set) var lastInspection: InspectionRecord?
     @Published private(set) var isAccessibilityTrusted = false
     @Published private(set) var isScreenCapturePermitted = false
@@ -44,6 +45,7 @@ final class InspectionCoordinator: ObservableObject {
     let modules: ModuleManager
 
     private let accessibility: AccessibilityProviding
+    private let selectedTextProvider: SelectedTextProviding
     private let capture: ScreenCapturing
     private let captureCoordinator: CaptureCoordinator
     private let resolver: CursorContextResolver
@@ -51,29 +53,38 @@ final class InspectionCoordinator: ObservableObject {
     private let learningEngine: LearningEngine
     private let learningPanel: LearningPanelController
     private let clipboard: ClipboardProviding
+    private let barcodeReader = BarcodeReader()
+    private let speaker = CapturedTextSpeaker()
+    private var additiveHistory = AdditiveClipboardHistory()
     private var inspectionGeneration = 0
+    /// The region most recently dragged for Capture Text, Learn Selection,
+    /// or Read QR/Bar Code, reused by Capture Last Selection.
+    private(set) var lastSelectionRegion: CGRect?
 
     init(
         settings: PandiSettings = PandiSettings(),
         modules: ModuleManager = ModuleManager(),
         accessibility: AccessibilityProviding = AccessibilityManager(),
+        selectedTextProvider: SelectedTextProviding = AXSelectedTextProvider(),
         capture: ScreenCapturing = ScreenCaptureService(),
-        ocr: TextRecognizing = OCRService(),
+        ocr: TextRecognizing? = nil,
         clipboard: ClipboardProviding = ClipboardService(),
         learningEngine: LearningEngine = LocalLearningEngine()
     ) {
         self.settings = settings
         self.modules = modules
         self.accessibility = accessibility
+        self.selectedTextProvider = selectedTextProvider
         self.capture = capture
         self.learningEngine = learningEngine
         self.clipboard = clipboard
+        let ocr = ocr ?? OCRService(configuration: settings.ocrConfiguration)
         let pipeline = OCRCapturePipeline(capture: capture, ocr: ocr)
         captureCoordinator = CaptureCoordinator(pipeline: pipeline, clipboard: clipboard)
         resolver = CursorContextResolver(accessibility: accessibility, capture: capture, ocr: ocr)
         targetResolver = TargetOCRResolver(recognitionLanguages: ocr.recognitionLanguages)
-        learningPanel = LearningPanelController(clipboard: clipboard)
-        status = "Ready. \(settings.learnUnderCursorShortcut.label) learns under the cursor; Shift–Command–1 learns a selection; Shift–Command–2 copies selected text."
+        learningPanel = LearningPanelController(clipboard: clipboard, contextualWordTranslator: FoundationModelsWordTranslator())
+        status = readyStatus
         refreshPermissions()
     }
 
@@ -101,6 +112,14 @@ final class InspectionCoordinator: ObservableObject {
         status = isScreenCapturePermitted ? "Screen Recording is available." : "Enable Pandi in System Settings → Privacy & Security → Screen Recording."
     }
 
+    /// Names the keys for the three main commands as they are set now.
+    var readyStatus: String {
+        func keys(_ command: PandiCommand) -> String {
+            settings.shortcuts[command]?.label ?? "The \(command.name) menu item"
+        }
+        return "Ready. \(keys(.learnUnderCursor)) learns under the cursor; \(keys(.learnSelection)) learns highlighted text or a screen region; \(keys(.captureText)) copies selected text."
+    }
+
     func setShortcutStates(_ states: [PandiCommand: ShortcutRegistrationState]) {
         shortcutStates = states
     }
@@ -117,13 +136,19 @@ final class InspectionCoordinator: ObservableObject {
 
     @discardableResult
     func activateModule(_ id: ModuleID) -> Bool {
+        let previousModuleID = modules.activeModuleID
         let activated = modules.activate(id)
-        if activated { status = "Active learning module: \(activeModuleLabel)." }
+        if activated {
+            if previousModuleID != modules.activeModuleID { invalidateLearningForModuleChange() }
+            status = "Active learning module: \(activeModuleLabel)."
+        }
         return activated
     }
 
     func setModuleEnabled(_ enabled: Bool, id: ModuleID) {
+        let previousModuleID = modules.activeModuleID
         modules.setEnabled(enabled, for: id)
+        if previousModuleID != modules.activeModuleID { invalidateLearningForModuleChange() }
     }
 
     func importModule(from url: URL) {
@@ -136,8 +161,10 @@ final class InspectionCoordinator: ObservableObject {
     }
 
     func deleteModule(_ id: ModuleID) {
+        let previousModuleID = modules.activeModuleID
         do {
             try modules.delete(id)
+            if previousModuleID != modules.activeModuleID { invalidateLearningForModuleChange() }
             status = "Module deleted."
         } catch {
             status = error.localizedDescription
@@ -150,16 +177,27 @@ final class InspectionCoordinator: ObservableObject {
         switch command {
         case .learnUnderCursor: learnUnderCursor()
         case .learnSelection: learnSelection()
-        case .captureText: captureText()
+        case .captureText: captureText(.standard)
         case .learnClipboard: learnClipboard()
+        case .captureLastSelection: captureLastSelection()
+        case .captureWithoutLineBreaks: captureText(CaptureTextOptions(keepLineBreaks: false))
+        case .captureWithLineBreaks: captureText(CaptureTextOptions(keepLineBreaks: true))
+        case .captureWithSpeech: captureText(CaptureTextOptions(speak: true))
+        case .readBarcode: readBarcode()
+        case .stopSpeaking: stopSpeaking()
+        case .toggleAdditiveClipboard: toggleAdditiveClipboard()
+        case .clearAdditiveClipboard: clearAdditiveClipboard()
+        case .learnScreenRegion: learnScreenRegion()
         }
     }
 
     /// Option–Space: AX-first perception at the pointer, then a learning card.
     func learnUnderCursor() {
+        let knowledge = modules.knowledge(for: modules.activeModuleID)
         inspectionGeneration += 1
         let generation = inspectionGeneration
         let pointer = CoordinateSpace.globalScreenPoint()
+        learningPanel.dismiss()
         refreshPermissions()
         status = "Inspecting at \(Int(pointer.x)), \(Int(pointer.y))…"
 
@@ -176,20 +214,81 @@ final class InspectionCoordinator: ObservableObject {
 
             let anchor = result.context.elementBounds ?? CGRect(x: pointer.x - 8, y: pointer.y - 8, width: 16, height: 16)
             guard let text = result.context.primaryText else {
-                learningPanel.show(.message("No text found under the pointer. Try Shift–Command–1 and drag around the text."), moduleLabel: activeModuleLabel, near: anchor)
+                let selectionKeys = settings.shortcuts[.learnSelection]?.label ?? "Learn Selection"
+                learningPanel.show(.message("No text found under the pointer. Try \(selectionKeys) and drag around the text."), moduleLabel: activeModuleLabel, near: anchor)
                 return
             }
-            await learn(text, source: .cursor, anchor: anchor, generation: generation)
+            await learn(
+                text,
+                source: .cursor,
+                anchor: anchor,
+                generation: generation,
+                knowledge: knowledge
+            )
         }
     }
 
-    /// Shift–Command–1: select a region, recognize it, and show a learning card.
+    /// Shift–Command–1: read the highlighted editor text first, then fall back
+    /// to a rectangle selection when the focused app exposes no native text.
     func learnSelection() {
-        beginSelection(named: "Learn") { [weak self] region, generation in
+        let application = ApplicationContext.current
+        let knowledge = modules.knowledge(for: modules.activeModuleID)
+        let pointer = CoordinateSpace.globalScreenPoint()
+        learningPanel.dismiss()
+        inspectionGeneration += 1
+        let generation = inspectionGeneration
+
+        guard selectedTextProvider.isTrusted else {
+            beginLearningRegion(application: application, knowledge: knowledge)
+            return
+        }
+
+        status = "Checking the highlighted text…"
+        Task {
+            let selection = await selectedTextProvider.selection(in: application)
+            guard generation == inspectionGeneration else { return }
+            let route = SelectionFirstRoute.resolve(accessibilityTrusted: true, selection: selection)
+            guard case let .native(selection) = route else {
+                beginLearningRegion(application: application, knowledge: knowledge)
+                return
+            }
+
+            let context = selection.context
+            let useContext = context.map {
+                ContextualWordPlanner.isEligible(context: $0, targetLanguage: knowledge.targetLanguage)
+            } ?? false
+            let needsContext = LearningContextExtractor.isEligibleEnglishFocus(selection.text) && !useContext
+            let notice = needsContext ? contextualUnavailableNotice(targetLanguage: knowledge.targetLanguage) : nil
+            let anchor = selection.anchor ?? CGRect(x: pointer.x - 8, y: pointer.y - 8, width: 16, height: 16)
+            await learn(
+                selection.text,
+                source: .nativeSelection,
+                anchor: anchor,
+                generation: generation,
+                knowledge: knowledge,
+                context: useContext ? context : nil,
+                intent: useContext ? .contextualWord : .ordinary,
+                contextualNotice: notice
+            )
+        }
+    }
+
+    /// Opens the established screen-region learning flow without first
+    /// checking for a native text selection.
+    func learnScreenRegion() {
+        beginLearningRegion(application: .current, knowledge: modules.knowledge(for: modules.activeModuleID))
+    }
+
+    private func beginLearningRegion(application: ApplicationContext, knowledge: ModuleKnowledge) {
+        beginSelection(named: "Learn Screen Region") { [weak self] region, generation in
             guard let self else { return }
-            // The card is only shown after capture so it can never appear in
-            // the captured pixels.
-            guard let capture = await captureSelection(region: region, intent: .learning, generation: generation) else {
+            guard let capture = await captureSelection(
+                region: region,
+                intent: .learning,
+                generation: generation,
+                applicationContext: application,
+                moduleID: knowledge.moduleID
+            ) else {
                 if generation == inspectionGeneration {
                     learningPanel.show(.message(status), moduleLabel: activeModuleLabel, near: region)
                 }
@@ -199,39 +298,177 @@ final class InspectionCoordinator: ObservableObject {
                 learningPanel.show(.message("No text found in the selected region."), moduleLabel: activeModuleLabel, near: region)
                 return
             }
-            await learn(capture.text, source: .targetSelection, anchor: capture.frame?.region ?? region, generation: generation)
+
+            let possibleContext = await contextualOCRContext(for: capture, selectedRegion: region, application: application)
+            guard generation == inspectionGeneration else { return }
+            let useContext = possibleContext.map {
+                ContextualWordPlanner.isEligible(context: $0, targetLanguage: knowledge.targetLanguage)
+            } ?? false
+            let context = useContext ? possibleContext : nil
+            let text = context?.focusText ?? capture.text
+            let containsFocusCandidate = LearningContextExtractor.isEligibleEnglishFocus(capture.text) ||
+                LearningContextExtractor.uniqueEnglishFocus(in: capture.text) != nil
+            let notice = containsFocusCandidate && !useContext
+                ? contextualUnavailableNotice(targetLanguage: knowledge.targetLanguage)
+                : nil
+            await learn(
+                text,
+                source: .targetSelection,
+                anchor: capture.frame?.region ?? region,
+                generation: generation,
+                knowledge: knowledge,
+                context: context,
+                intent: context == nil ? .ordinary : .contextualWord,
+                contextualNotice: notice
+            )
         }
     }
 
     /// Shift–Command–2: select a region, copy its text, and record it in the
-    /// inspector as a `targetOCR` result.
-    func captureText() {
-        beginSelection(named: "Capture Text") { [weak self] region, generation in
+    /// inspector as a `targetOCR` result. The plain command shows the Capture
+    /// Text mode keys; its variants fix one option instead.
+    func captureText(_ options: CaptureTextOptions) {
+        let toggles = options == .standard ? captureModeToggles() : []
+        beginSelection(named: "Capture Text", modeToggles: toggles) { [weak self] region, generation in
+            await self?.captureText(in: region, options: options, generation: generation)
+        }
+    }
+
+    /// Captures the previous selection again without dragging.
+    func captureLastSelection() {
+        learningPanel.dismiss()
+        inspectionGeneration += 1
+        refreshPermissions()
+        let pointer = CoordinateSpace.globalScreenPoint()
+        guard let region = lastSelectionRegion else {
+            report("Capture Last Selection needs a previous selection. Use Capture Text first.", near: pointer)
+            return
+        }
+        guard isScreenCapturePermitted else {
+            report("Capture Last Selection needs Screen Recording access. Enable Pandi in System Settings → Privacy & Security → Screen Recording.", near: pointer)
+            return
+        }
+        let generation = inspectionGeneration
+        Task { await captureText(in: region, options: .standard, generation: generation) }
+    }
+
+    private func captureText(in region: CGRect, options: CaptureTextOptions, generation: Int) async {
+        let center = CGPoint(x: region.midX, y: region.midY)
+        guard let capture = await captureSelection(region: region, intent: .clipboard, generation: generation) else {
+            if generation == inspectionGeneration { report(status, near: center) }
+            return
+        }
+        guard capture.hasUsableText else {
+            report("Capture Text found no text in the selected region.", near: center)
+            return
+        }
+        let keepLineBreaks = options.keepLineBreaks ?? settings.keepLineBreaks
+        let text = keepLineBreaks ? capture.text : CapturedTextFormatter.joiningLines(capture.text)
+        deliver(text, speak: options.speak ?? settings.speakCapturedText, near: center)
+    }
+
+    /// Read QR/Bar Code: select a region and copy the codes' payloads.
+    func readBarcode() {
+        beginSelection(named: "Read QR/Bar Code") { [weak self] region, generation in
             guard let self else { return }
             let center = CGPoint(x: region.midX, y: region.midY)
-            guard let capture = await captureSelection(region: region, intent: .clipboard, generation: generation) else {
-                if generation == inspectionGeneration { report(status, near: center) }
-                return
-            }
-            guard capture.hasUsableText else {
-                report("Capture Text found no text in the selected region.", near: center)
-                return
-            }
+            status = "Reading codes in the selection…"
             do {
-                try captureCoordinator.copy(capture)
-                status = "Copied \(capture.text.count) characters to the clipboard."
-                if settings.showTextSniperConfirmation {
-                    notices.send(HUDNotice(kind: .copied, text: capture.text, location: center))
+                let frame = try await captureCoordinator.captureFrame(region: region)
+                guard generation == inspectionGeneration else { return }
+                let payloads = barcodeReader.payloads(in: frame)
+                guard !payloads.isEmpty else {
+                    report("No QR code or barcode found in the selected region.", near: center)
+                    return
                 }
+                deliver(payloads.joined(separator: "\n"), speak: false, near: center)
             } catch {
-                report("Capture Text failed: \(error.localizedDescription)", near: center)
+                guard generation == inspectionGeneration else { return }
+                report("Read QR/Bar Code failed: \(error.localizedDescription)", near: center)
             }
+        }
+    }
+
+    func stopSpeaking() {
+        speaker.stop()
+        status = "Stopped speaking."
+    }
+
+    func toggleAdditiveClipboard() {
+        settings.additiveClipboard.toggle()
+        let message = settings.additiveClipboard
+            ? "Additive Clipboard is on: captures are added to the clipboard."
+            : "Additive Clipboard is off."
+        status = message
+        notices.send(HUDNotice(kind: .info, text: message, location: CoordinateSpace.globalScreenPoint()))
+    }
+
+    func clearAdditiveClipboard() {
+        additiveHistory.clear()
+        let message = "Additive Clipboard history cleared. The next capture starts a new collection."
+        status = message
+        notices.send(HUDNotice(kind: .info, text: message, location: CoordinateSpace.globalScreenPoint()))
+    }
+
+    /// Called after Command–V in another app when Clear Automatically is on.
+    func clearAdditiveClipboardAfterPaste() {
+        guard settings.additiveClipboard, settings.clearAdditiveClipboardOnPaste else { return }
+        additiveHistory.clear()
+    }
+
+    /// Copies captured text (adding it to the collection when Additive
+    /// Clipboard is on), then speaks it, opens it as a link, and confirms it
+    /// as the settings ask.
+    private func deliver(_ text: String, speak: Bool, near center: CGPoint) {
+        let isAdditive = settings.additiveClipboard
+        // A plain capture ends any collection, so turning Additive Clipboard
+        // on later starts fresh.
+        if !isAdditive { additiveHistory.clear() }
+        let clipboardText = isAdditive ? additiveHistory.append(text) : text
+        do {
+            try captureCoordinator.copy(clipboardText)
+        } catch {
+            report("Capture Text failed: \(error.localizedDescription)", near: center)
+            return
+        }
+        status = isAdditive
+            ? "Added \(text.count) characters to the clipboard (\(additiveHistory.entries.count) captures collected)."
+            : "Copied \(text.count) characters to the clipboard."
+        if settings.playSounds { CaptureSound.playSuccess() }
+        if speak { speaker.speak(text, wordsPerMinute: settings.speechRate) }
+        if settings.openLinksAutomatically, let url = LinkDetector.webURL(in: text) {
+            NSWorkspace.shared.open(url)
+        }
+        if settings.showTextSniperConfirmation {
+            let kind: HUDNotice.Kind = isAdditive ? .added(additiveHistory.entries.count) : .copied
+            notices.send(HUDNotice(kind: kind, text: text, location: center))
+        }
+    }
+
+    /// The keys that flip Capture Text options while its overlay shows.
+    /// They change the settings, as the menu-bar checkmarks do.
+    private func captureModeToggles() -> [SelectionModeToggle] {
+        CaptureModeOption.allCases.compactMap { option in
+            guard let combo = settings.captureModeKeys[option] else { return nil }
+            let path: ReferenceWritableKeyPath<PandiSettings, Bool>
+            switch option {
+            case .keepLineBreaks: path = \.keepLineBreaks
+            case .additiveClipboard: path = \.additiveClipboard
+            case .textToSpeech: path = \.speakCapturedText
+            }
+            return SelectionModeToggle(
+                title: option.title,
+                combo: combo,
+                isOn: { [settings] in settings[keyPath: path] },
+                toggle: { [settings] in settings[keyPath: path].toggle() }
+            )
         }
     }
 
     /// Learn Clipboard: a learning card for text the user copied, with no
     /// screen capture or Accessibility lookup. The card opens at the pointer.
     func learnClipboard() {
+        learningPanel.dismiss()
         inspectionGeneration += 1
         let generation = inspectionGeneration
         let pointer = CoordinateSpace.globalScreenPoint()
@@ -249,19 +486,22 @@ final class InspectionCoordinator: ObservableObject {
 
     private func beginSelection(
         named name: String,
+        modeToggles: [SelectionModeToggle] = [],
         onSelection: @escaping @MainActor (CGRect, Int) async -> Void
     ) {
+        learningPanel.dismiss()
+        inspectionGeneration += 1
+        let generation = inspectionGeneration
         refreshPermissions()
         guard isScreenCapturePermitted else {
             report("\(name) needs Screen Recording access. Enable Pandi in System Settings → Privacy & Security → Screen Recording.", near: CoordinateSpace.globalScreenPoint())
             return
         }
-        learningPanel.dismiss()
-        inspectionGeneration += 1
-        let generation = inspectionGeneration
         status = "\(name): drag around text. Press Escape to cancel."
         captureCoordinator.beginSelection(
-            onSelection: { region in
+            modeToggles: modeToggles,
+            onSelection: { [weak self] region in
+                self?.lastSelectionRegion = region
                 Task { @MainActor in await onSelection(region, generation) }
             },
             onCancel: { [weak self] in
@@ -272,13 +512,19 @@ final class InspectionCoordinator: ObservableObject {
 
     /// Captures and recognizes `region`, records it in the inspector, and
     /// returns the capture, or nil when it failed or was superseded.
-    private func captureSelection(region: CGRect, intent: CaptureIntent, generation: Int) async -> TextCaptureResult? {
+    private func captureSelection(
+        region: CGRect,
+        intent: CaptureIntent,
+        generation: Int,
+        applicationContext: ApplicationContext? = nil,
+        moduleID: ModuleID? = nil
+    ) async -> TextCaptureResult? {
         status = "Recognizing selected text…"
         let request = CaptureRequest(
             source: .selectedRegion,
             intent: intent,
-            moduleID: modules.activeModuleID,
-            applicationContext: .current
+            moduleID: moduleID ?? modules.activeModuleID,
+            applicationContext: applicationContext ?? .current
         )
         do {
             let capture = try await captureCoordinator.capture(request: request, region: region)
@@ -296,12 +542,73 @@ final class InspectionCoordinator: ObservableObject {
         }
     }
 
-    private func learn(_ text: String, source: LearningSource, anchor: CGRect, generation: Int) async {
+    /// Learns from a bounded neighboring ROI only for Learn Selection. Copy
+    /// and Capture Last Selection continue using the exact user-drawn region.
+    private func contextualOCRContext(
+        for selectedCapture: TextCaptureResult,
+        selectedRegion: CGRect,
+        application: ApplicationContext
+    ) async -> LearningTextContext? {
+        if let context = LearningContextExtractor.contextFromOCR(
+            selectedText: selectedCapture.text,
+            selectionBounds: selectedRegion,
+            blocks: selectedCapture.blocks,
+            provenance: .selectedRegion
+        ), HanText.containsHan(context.text) {
+            return context
+        }
+
+        guard let pid = application.processIdentifier,
+              selectedRegion.width <= 900, selectedRegion.height <= 500 else { return nil }
+        let width = max(600, selectedRegion.width + 80)
+        let height = max(220, selectedRegion.height + 80)
+        let roi = CGRect(
+            x: selectedRegion.midX - width / 2,
+            y: selectedRegion.midY - height / 2,
+            width: width,
+            height: height
+        )
+        let request = CaptureRequest(
+            source: .selectedRegion,
+            intent: .learning,
+            moduleID: selectedCapture.moduleID,
+            applicationContext: application
+        )
+        do {
+            let nearby = try await captureCoordinator.captureContext(
+                request: request,
+                region: roi,
+                anchor: CGPoint(x: selectedRegion.midX, y: selectedRegion.midY),
+                windowOwnerPID: pid
+            )
+            guard let context = LearningContextExtractor.contextFromOCR(
+                selectedText: selectedCapture.text,
+                selectionBounds: selectedRegion,
+                blocks: nearby.blocks
+            ), HanText.containsHan(context.text) else { return nil }
+            return context
+        } catch {
+            return nil
+        }
+    }
+
+    private func learn(
+        _ text: String,
+        source: LearningSource,
+        anchor: CGRect,
+        generation: Int,
+        knowledge: ModuleKnowledge? = nil,
+        context: LearningTextContext? = nil,
+        intent: LearningIntent = .ordinary,
+        contextualNotice: String? = nil
+    ) async {
         let request = LearningRequest(
             text: text,
-            knowledge: modules.knowledge(for: modules.activeModuleID),
-            applicationContext: .current,
-            source: source
+            knowledge: knowledge ?? modules.knowledge(for: modules.activeModuleID),
+            source: source,
+            context: context,
+            intent: intent,
+            contextualNotice: contextualNotice
         )
         do {
             let response = try await learningEngine.process(request)
@@ -312,6 +619,18 @@ final class InspectionCoordinator: ObservableObject {
             guard generation == inspectionGeneration else { return }
             learningPanel.show(.message("Pandi could not analyse this text: \(error.localizedDescription)"), moduleLabel: activeModuleLabel, near: anchor)
         }
+    }
+
+    private func contextualUnavailableNotice(targetLanguage: String) -> String {
+        guard LanguageCode.base(targetLanguage) == "zh" else {
+            return "Contextual word learning currently requires a Chinese target module."
+        }
+        return "Context unavailable. Showing a word-only translation."
+    }
+
+    private func invalidateLearningForModuleChange() {
+        inspectionGeneration += 1
+        learningPanel.dismiss()
     }
 
     /// Puts a problem in the status line and on the HUD.

@@ -4,24 +4,24 @@ import NaturalLanguage
 /// Fully on-device learning engine: language detection, pinyin, and module
 /// glossary lookup. Translation is planned here and executed by the learning
 /// card through Apple's on-device Translation framework.
-struct LocalLearningEngine: LearningEngine {
+public struct LocalLearningEngine: LearningEngine {
     /// Longest text that is analysed; longer captures are truncated.
-    static let maximumTextLength = 2_000
+    public static let maximumTextLength = 2_000
 
-    let nativeLanguage: String
+    public let nativeLanguage: String
     private let detector = LanguageDetector()
     private let transliterator = PinyinTransliterator()
     private let matcher = GlossaryMatcher()
 
-    init(nativeLanguage: String? = nil) {
+    public init(nativeLanguage: String? = nil) {
         self.nativeLanguage = nativeLanguage ?? Self.preferredNativeLanguage()
     }
 
-    func process(_ request: LearningRequest) async throws -> LearningResponse {
+    public func process(_ request: LearningRequest) async throws -> LearningResponse {
         analyse(request)
     }
 
-    func analyse(_ request: LearningRequest) -> LearningResponse {
+    public func analyse(_ request: LearningRequest) -> LearningResponse {
         let text = String(request.text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.maximumTextLength))
         let knowledge = request.knowledge
         let detected = detector.dominantLanguage(of: text, constrainedTo: knowledge.supportedSourceLanguages)
@@ -32,13 +32,15 @@ struct LocalLearningEngine: LearningEngine {
             pinyin: transliterator.pinyin(for: text),
             characterBreakdown: transliterator.breakdown(for: text),
             glossaryMatches: matcher.matches(in: text, glossary: knowledge.glossary),
-            translationPlan: translationPlan(for: text, detected: detected, targetLanguage: knowledge.targetLanguage)
+            translationPlan: translationPlan(for: text, detected: detected, targetLanguage: knowledge.targetLanguage),
+            contextualWordPlan: ContextualWordPlanner.plan(for: request, matcher: matcher),
+            contextualNotice: request.contextualNotice
         )
     }
 
     /// Text in the module's target language is translated into the user's
     /// own language; anything else is translated into the target language.
-    func translationPlan(for text: String, detected: String?, targetLanguage: String) -> TranslationPlan? {
+    public func translationPlan(for text: String, detected: String?, targetLanguage: String) -> TranslationPlan? {
         guard text.rangeOfCharacter(from: .letters) != nil else { return nil }
         let targetBase = LanguageCode.base(targetLanguage)
         if let detected, LanguageCode.base(detected) == targetBase {
@@ -53,15 +55,17 @@ struct LocalLearningEngine: LearningEngine {
     }
 }
 
-enum LanguageCode {
+public enum LanguageCode {
     /// "zh-Hans" → "zh", "en-US" → "en".
-    static func base(_ identifier: String) -> String {
+    public static func base(_ identifier: String) -> String {
         identifier.split(whereSeparator: { $0 == "-" || $0 == "_" }).first.map { String($0).lowercased() } ?? identifier.lowercased()
     }
 }
 
-struct LanguageDetector: Sendable {
-    func dominantLanguage(of text: String, constrainedTo supported: [String] = []) -> String? {
+public struct LanguageDetector: Sendable {
+    public init() {}
+
+    public func dominantLanguage(of text: String, constrainedTo supported: [String] = []) -> String? {
         guard text.rangeOfCharacter(from: .letters) != nil else { return nil }
         let recognizer = NLLanguageRecognizer()
         let constraints = supported.map(Self.recognizerLanguage)
@@ -104,12 +108,16 @@ struct LanguageDetector: Sendable {
 /// (`CFStringTokenizer`) reads whole words instead ("yīnyuè", "tiáozhì"), so
 /// it supplies the readings and the transform is only a per-character
 /// fallback. Simplified and Traditional text use their own dictionaries.
-struct PinyinTransliterator: Sendable {
-    var maximumBreakdownCharacters = 16
+public struct PinyinTransliterator: Sendable {
+    public var maximumBreakdownCharacters = 16
+
+    public init(maximumBreakdownCharacters: Int = 16) {
+        self.maximumBreakdownCharacters = maximumBreakdownCharacters
+    }
 
     /// Mandarin reading with tone marks, written word by word as in standard
     /// pinyin ("yīnyuè zhìzuò", "xī'ān"). Non-Han text is kept unchanged.
-    func pinyin(for text: String) -> String? {
+    public func pinyin(for text: String) -> String? {
         guard HanText.containsHan(text) else { return nil }
         var output = ""
         var previousWasWord = false
@@ -127,11 +135,19 @@ struct PinyinTransliterator: Sendable {
         return Self.normalizedSpacing(output)
     }
 
+    /// Pinyin formatted one syllable per Han character, for compact learning
+    /// cards where learners need to distinguish each syllable at a glance.
+    public func spacedPinyin(for text: String) -> String? {
+        let readings = breakdown(for: text).map(\.pinyin)
+        if !readings.isEmpty { return readings.joined(separator: " ") }
+        return pinyin(for: text)
+    }
+
     /// Unique Han characters in reading order. Each reading is the one the
     /// character has in its word (行 háng in 银行); when that differs from the
     /// character on its own, the word and the isolated reading are kept too.
     /// A repeated character keeps the reading of its first occurrence.
-    func breakdown(for text: String) -> [CharacterReading] {
+    public func breakdown(for text: String) -> [CharacterReading] {
         var seen = Set<Character>()
         var readings: [CharacterReading] = []
         for case let .word(word) in segments(of: text) where word.reading != nil {
@@ -220,7 +236,7 @@ struct PinyinTransliterator: Sendable {
     /// The tokenizer writes ü as "v" with the tone as a combining mark
     /// ("lv̀" for 滤). The "v" and its mark form one `Character`, so the
     /// replacement works on scalars before composing "lǜ".
-    static func normalizedTranscription(_ transcription: String) -> String {
+    public static func normalizedTranscription(_ transcription: String) -> String {
         var scalars = String.UnicodeScalarView()
         for scalar in transcription.unicodeScalars {
             switch scalar {
@@ -237,7 +253,7 @@ struct PinyinTransliterator: Sendable {
     /// from both ends, ignoring tones, so exactly one polyphonic character
     /// can take the remainder ("háng"). Anything less certain returns nil and
     /// the caller falls back to isolated readings.
-    static func split(_ reading: String, guidedBy isolated: [String?]) -> [String]? {
+    public static func split(_ reading: String, guidedBy isolated: [String?]) -> [String]? {
         let separators: Set<Character> = [" ", "'", "’", "-"]
         let toned = Array(reading).filter { !separators.contains($0) }
         let folded = toned.map(fold)
@@ -277,7 +293,7 @@ struct PinyinTransliterator: Sendable {
 
     /// Joins a word's syllables, separating a syllable that starts with a, o,
     /// or e with an apostrophe as standard pinyin does ("xī'ān", "dì'èr").
-    static func joinedWord(_ syllables: [String]) -> String {
+    public static func joinedWord(_ syllables: [String]) -> String {
         syllables.enumerated().map { index, syllable in
             guard index > 0, let first = syllable.first, ["a", "o", "e"].contains(fold(first)) else { return syllable }
             return "'" + syllable
@@ -310,8 +326,12 @@ struct PinyinTransliterator: Sendable {
     }
 }
 
-struct GlossaryMatcher: Sendable {
-    var maximumMatches = 8
+public struct GlossaryMatcher: Sendable {
+    public var maximumMatches = 8
+
+    public init(maximumMatches: Int = 8) {
+        self.maximumMatches = maximumMatches
+    }
 
     private struct Candidate {
         let range: Range<String.Index>
@@ -323,7 +343,7 @@ struct GlossaryMatcher: Sendable {
     /// Latin forms must match whole words; Han forms match as substrings.
     /// Longer overlapping matches win ("Low Cut" over "Cut"), each entry is
     /// reported once, and earlier modules in the chain win ties.
-    func matches(in text: String, glossary: [ScopedGlossaryEntry]) -> [GlossaryMatch] {
+    public func matches(in text: String, glossary: [ScopedGlossaryEntry]) -> [GlossaryMatch] {
         guard !text.isEmpty else { return [] }
         var candidates: [Candidate] = []
         for (order, scoped) in glossary.enumerated() {

@@ -1,6 +1,7 @@
 import AppKit
 import CoreGraphics
 import Foundation
+import PandiCore
 
 enum CaptureSource: String, Codable, CaseIterable {
     case cursor

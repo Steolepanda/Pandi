@@ -1,6 +1,7 @@
 import AppKit
 import CoreGraphics
 import Foundation
+import PandiCore
 
 final class OCRCapturePipeline: Sendable {
     private let capture: ScreenCapturing
@@ -36,6 +37,28 @@ final class OCRCapturePipeline: Sendable {
             throw CaptureError.captureFailed
         }
 
+        return recognize(frame: frame, request: request)
+    }
+
+    /// A learning-only neighboring ROI. The capture service requires a known
+    /// owning window and excludes Pandi's own windows before returning pixels.
+    func captureContext(
+        request: CaptureRequest,
+        region: CGRect,
+        anchor: CGPoint,
+        windowOwnerPID: pid_t?
+    ) async throws -> TextCaptureResult {
+        guard capture.isPermitted else {
+            throw CaptureError.screenRecordingPermissionUnavailable
+        }
+        guard let frame = await capture.captureContext(region: region, anchor: anchor, windowOwnerPID: windowOwnerPID) else {
+            throw CaptureError.captureFailed
+        }
+        return recognize(frame: frame, request: request)
+    }
+
+    private func recognize(frame: CaptureFrame, request: CaptureRequest) -> TextCaptureResult {
+
         let observations = ocr.recognize(frame: frame)
         let blocks = blockBuilder.build(from: observations)
         let text = postProcessor.text(from: blocks)
@@ -63,6 +86,16 @@ final class OCRCapturePipeline: Sendable {
             blocks: blocks,
             frame: frame
         )
+    }
+
+    func captureFrame(region: CGRect) async throws -> CaptureFrame {
+        guard capture.isPermitted else {
+            throw CaptureError.screenRecordingPermissionUnavailable
+        }
+        guard let frame = await capture.captureExact(region: region, anchor: CGPoint(x: region.midX, y: region.midY)) else {
+            throw CaptureError.captureFailed
+        }
+        return frame
     }
 
     private func confidence(for observations: [OCRTextObservation], blocks: [OCRTextBlock]) -> Float? {
@@ -96,10 +129,11 @@ final class CaptureCoordinator {
     }
 
     func beginSelection(
+        modeToggles: [SelectionModeToggle] = [],
         onSelection: @escaping (CGRect) -> Void,
         onCancel: @escaping () -> Void
     ) {
-        selectionController.begin(onSelection: onSelection, onCancel: onCancel)
+        selectionController.begin(modeToggles: modeToggles, onSelection: onSelection, onCancel: onCancel)
     }
 
     func cancelSelection() {
@@ -117,7 +151,21 @@ final class CaptureCoordinator {
         )
     }
 
-    func copy(_ result: TextCaptureResult) throws {
-        try clipboard.copy(result.text)
+    func copy(_ text: String) throws {
+        try clipboard.copy(text)
+    }
+
+    /// Captures `region` without recognizing text, for barcode reading.
+    func captureFrame(region: CGRect) async throws -> CaptureFrame {
+        try await pipeline.captureFrame(region: region)
+    }
+
+    func captureContext(
+        request: CaptureRequest,
+        region: CGRect,
+        anchor: CGPoint,
+        windowOwnerPID: pid_t?
+    ) async throws -> TextCaptureResult {
+        try await pipeline.captureContext(request: request, region: region, anchor: anchor, windowOwnerPID: windowOwnerPID)
     }
 }

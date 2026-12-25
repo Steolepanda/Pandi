@@ -2,8 +2,44 @@ import Foundation
 
 /// Starter glossaries for the built-in modules. Chinese forms include common
 /// alternatives so matching works on both English and Chinese UI text.
-enum BuiltInGlossaries {
-    static let musicProduction: [GlossaryEntry] = [
+public enum BuiltInGlossaries {
+    /// Curated everyday vocabulary used by both the macOS app and iOS
+    /// keyboard. This is intentionally small and reviewed, not generated from
+    /// an unlicensed machine dictionary.
+    public static let general: [GlossaryEntry] = [
+        entry("ice-cream", "ice cream", zh: ["冰淇淋"], "A frozen sweet food made with cream or milk.", domain: "Everyday food vocabulary.", tags: ["food"], aliases: ["icecream"]),
+        entry("iced-coffee", "iced coffee", zh: ["冰咖啡"], "Coffee served cold, usually with ice.", domain: "Everyday drink vocabulary. Prefer this full phrase over a match on coffee alone.", tags: ["drink", "food"]),
+        entry("coffee", "coffee", zh: ["咖啡"], "A drink made from roasted coffee beans.", domain: "Everyday drink vocabulary.", tags: ["drink", "food"]),
+        entry("chocolate", "chocolate", zh: ["巧克力"], "A sweet food made from cacao.", domain: "Everyday food vocabulary.", tags: ["food"]),
+        entry("computer", "computer", zh: ["电脑"], "An electronic device for working with information.", domain: "Everyday technology vocabulary.", tags: ["technology"], aliases: ["computers"]),
+        entry("music", "music", zh: ["音乐"], "Organized sound made for listening.", domain: "Everyday arts vocabulary.", tags: ["arts"]),
+        entry("chinese-language", "Chinese", zh: ["中文", "汉语"], "The Chinese language.", domain: "The language name can be translated as 中文 or 汉语; choose by the surrounding phrase.", tags: ["language"]),
+        entry("went-to", "went to", zh: ["去了"], "A past-tense expression for going to a place.", domain: "Contextual phrase: 了 can mark a completed trip when followed by a destination or event. This is not a word-for-word correction in every sentence.", tags: ["verb", "contextual-phrase"]),
+        entry("tea", "tea", zh: ["茶"], "A drink made by steeping leaves.", domain: "Everyday drink vocabulary.", tags: ["drink"]),
+        entry("water", "water", zh: ["水"], "The clear liquid people drink.", domain: "Everyday drink vocabulary.", tags: ["drink"]),
+        entry("food", "food", zh: ["食物"], "Things people eat.", domain: "Everyday vocabulary.", tags: ["food"]),
+        entry("friend", "friend", zh: ["朋友"], "A person you know and like.", domain: "Everyday people vocabulary.", tags: ["people"], aliases: ["friends"]),
+        entry("family", "family", zh: ["家人"], "People related to you.", domain: "Everyday people vocabulary.", tags: ["people"]),
+        entry("home", "home", zh: ["家"], "The place where you live.", domain: "Everyday places vocabulary.", tags: ["place"]),
+        entry("book", "book", zh: ["书"], "A set of written pages.", domain: "Everyday vocabulary.", tags: ["object"], aliases: ["books"]),
+        entry("phone", "phone", zh: ["手机", "电话"], "A device used to call or message someone.", domain: "手机 usually means a mobile phone; 电话 can mean a telephone or a call.", tags: ["technology"], aliases: ["cell phone", "mobile phone"]),
+        entry("like", "like", zh: ["喜欢"], "To enjoy or feel fond of something.", domain: "Common verb. The best Chinese construction depends on what follows.", tags: ["verb"], aliases: ["likes", "liked", "liking"]),
+        entry("eat", "eat", zh: ["吃"], "To take food into your mouth.", domain: "Common verb.", tags: ["verb"], aliases: ["eats", "ate", "eating"]),
+        entry("drink", "drink", zh: ["喝"], "To take a liquid into your mouth.", domain: "Common verb.", tags: ["verb"], aliases: ["drinks", "drank", "drinking"]),
+        entry("buy", "buy", zh: ["买"], "To get something by paying for it.", domain: "Common verb.", tags: ["verb"], aliases: ["buys", "bought", "buying"]),
+        entry("go", "go", zh: ["去"], "To move or travel to a place.", domain: "Common verb. Past-tense and aspect choices depend on context.", tags: ["verb"], aliases: ["goes", "going"]),
+        entry("beach", "beach", zh: ["海滩", "海边"], "The sandy or rocky land beside the sea.", domain: "海滩 names the beach itself; 海边 means the seaside area.", tags: ["place"], aliases: ["beaches"]),
+        entry("yesterday", "yesterday", zh: ["昨天"], "The day before today.", domain: "Everyday time vocabulary.", tags: ["time"]),
+        entry("today", "today", zh: ["今天"], "This day.", domain: "Everyday time vocabulary.", tags: ["time"]),
+        entry("learn", "learn", zh: ["学习"], "To gain knowledge or a skill.", domain: "Common verb.", tags: ["verb", "study"], aliases: ["learned", "learnt", "learning"]),
+        entry("study", "study", zh: ["学习"], "To spend time learning about a subject.", domain: "Common verb.", tags: ["verb", "study"], aliases: ["studies", "studied", "studying"]),
+        entry("happy", "happy", zh: ["开心", "高兴"], "Feeling pleasure or contentment.", domain: "开心 is conversational; 高兴 is another common choice.", tags: ["adjective"]),
+        entry("beautiful", "beautiful", zh: ["漂亮"], "Pleasant to look at.", domain: "Common adjective.", tags: ["adjective"]),
+        entry("tired", "tired", zh: ["累"], "Needing rest or sleep.", domain: "Common adjective.", tags: ["adjective"]),
+        entry("delicious", "delicious", zh: ["好吃", "美味"], "Tasting very good.", domain: "好吃 is the ordinary conversational choice for food.", tags: ["adjective", "food"])
+    ]
+
+    public static let musicProduction: [GlossaryEntry] = [
         // Envelope and synthesis
         entry("attack", "Attack", zh: ["起音"], "The beginning of a sound.",
               domain: "Envelope stage: how long the level takes to rise from silence to its peak.", tags: ["envelope", "synthesis"]),

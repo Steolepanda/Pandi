@@ -1,125 +1,10 @@
 import Combine
 import Foundation
-
-enum ModuleError: LocalizedError, Equatable {
-    case invalidPackage(String)
-    case unsupportedSchema(Int)
-    case duplicateID(ModuleID)
-    case moduleNotFound(ModuleID)
-    case cannotDeleteBuiltIn(ModuleID)
-    case invalidManagedPath
-    case filesystem(String)
-
-    var errorDescription: String? {
-        switch self {
-        case let .invalidPackage(message):
-            return "Invalid Pandi module: \(message)"
-        case let .unsupportedSchema(version):
-            return "Unsupported Pandi module schema version \(version)."
-        case let .duplicateID(id):
-            return "A module with ID \"\(id.rawValue)\" is already installed."
-        case let .moduleNotFound(id):
-            return "Module \"\(id.rawValue)\" was not found."
-        case let .cannotDeleteBuiltIn(id):
-            return "Built-in module \"\(id.rawValue)\" cannot be deleted."
-        case .invalidManagedPath:
-            return "The module path is outside Pandi's managed module directory."
-        case let .filesystem(message):
-            return message
-        }
-    }
-}
-
-struct ModulePackageValidator {
-    static let currentSchemaVersion = 1
-    static let manifestFileName = "manifest.json"
-    static let glossaryFileName = "glossary.json"
-    static let contextFileName = "context.md"
-
-    private let fileManager: FileManager
-    private let decoder: JSONDecoder
-
-    init(fileManager: FileManager = .default, decoder: JSONDecoder = JSONDecoder()) {
-        self.fileManager = fileManager
-        self.decoder = decoder
-    }
-
-    func loadExternalModule(from packageURL: URL) throws -> LearningModule {
-        var isDirectory: ObjCBool = false
-        guard fileManager.fileExists(atPath: packageURL.path, isDirectory: &isDirectory), isDirectory.boolValue else {
-            throw ModuleError.invalidPackage("the package must be a directory")
-        }
-
-        let manifestURL = packageURL.appendingPathComponent(Self.manifestFileName)
-        guard fileManager.fileExists(atPath: manifestURL.path) else {
-            throw ModuleError.invalidPackage("manifest.json is missing")
-        }
-
-        let manifest: ModuleManifest
-        do {
-            manifest = try decoder.decode(ModuleManifest.self, from: Data(contentsOf: manifestURL))
-        } catch {
-            throw ModuleError.invalidPackage("manifest.json could not be decoded")
-        }
-        try validate(manifest)
-
-        let glossary = try loadGlossary(from: packageURL, manifest: manifest)
-        let context = try loadContext(from: packageURL)
-        return LearningModule(
-            manifest: manifest,
-            glossary: glossary,
-            context: context,
-            isBuiltIn: false
-        )
-    }
-
-    func validate(_ manifest: ModuleManifest) throws {
-        guard manifest.schemaVersion > 0, manifest.schemaVersion <= Self.currentSchemaVersion else {
-            throw ModuleError.unsupportedSchema(manifest.schemaVersion)
-        }
-        guard isValidID(manifest.id) else {
-            throw ModuleError.invalidPackage("module IDs must use lowercase letters, numbers, and hyphens")
-        }
-        guard !manifest.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            throw ModuleError.invalidPackage("name is empty")
-        }
-        guard !manifest.version.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            throw ModuleError.invalidPackage("version is empty")
-        }
-        guard !manifest.targetLanguage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            throw ModuleError.invalidPackage("targetLanguage is empty")
-        }
-    }
-
-    func isValidID(_ id: ModuleID) -> Bool {
-        let pattern = "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-        return id.rawValue.range(of: pattern, options: .regularExpression) != nil
-    }
-
-    private func loadGlossary(from packageURL: URL, manifest: ModuleManifest) throws -> [GlossaryEntry] {
-        let glossaryURL = packageURL.appendingPathComponent(Self.glossaryFileName)
-        guard fileManager.fileExists(atPath: glossaryURL.path) else { return [] }
-        do {
-            return try decoder.decode([GlossaryEntry].self, from: Data(contentsOf: glossaryURL))
-        } catch {
-            throw ModuleError.invalidPackage("glossary.json could not be decoded for \(manifest.id.rawValue)")
-        }
-    }
-
-    private func loadContext(from packageURL: URL) throws -> ModuleContext? {
-        let contextURL = packageURL.appendingPathComponent(Self.contextFileName)
-        guard fileManager.fileExists(atPath: contextURL.path) else { return nil }
-        do {
-            return ModuleContext(text: try String(contentsOf: contextURL, encoding: .utf8))
-        } catch {
-            throw ModuleError.invalidPackage("context.md could not be read")
-        }
-    }
-}
+import PandiCore
 
 @MainActor
 final class ModuleManager: ObservableObject {
-    static let generalID = ModuleID("general")
+    static let generalID = BuiltInModules.generalID
 
     @Published private(set) var modules: [LearningModule] = []
     @Published private(set) var activeModuleID = ModuleManager.generalID
@@ -187,22 +72,7 @@ final class ModuleManager: ObservableObject {
     /// engine. Cycles in `baseModuleID` are ignored.
     func knowledge(for id: ModuleID) -> ModuleKnowledge {
         let root = module(with: id) ?? generalModule
-        var chain: [LearningModule] = []
-        var visited = Set<ModuleID>()
-        var cursor: LearningModule? = root
-        while let current = cursor, visited.insert(current.id).inserted {
-            chain.append(current)
-            cursor = current.baseModuleID.flatMap { module(with: $0) }
-        }
-        return ModuleKnowledge(
-            moduleID: root.id,
-            moduleName: root.name,
-            targetLanguage: root.manifest.targetLanguage,
-            supportedSourceLanguages: root.manifest.supportedSourceLanguages,
-            glossary: chain.flatMap { module in
-                module.glossary.map { ScopedGlossaryEntry(moduleID: module.id, entry: $0) }
-            }
-        )
+        return ModuleKnowledgeBuilder.build(activeModule: root, modules: modules)
     }
 
     @discardableResult
@@ -327,39 +197,11 @@ final class ModuleManager: ObservableObject {
     }
 
     private var generalModule: LearningModule {
-        LearningModule(
-            manifest: ModuleManifest(
-                id: Self.generalID,
-                name: "General",
-                version: "1.0.0",
-                icon: "🐼",
-                description: "General language-learning context.",
-                supportedSourceLanguages: ["en", "zh-Hans", "zh-Hant", "fr"],
-                targetLanguage: "zh-Hans"
-            ),
-            context: ModuleContext(text: "General language learning without specialist domain assumptions."),
-            isBuiltIn: true,
-            isEnabled: true
-        )
+        BuiltInModules.general
     }
 
     private var musicProductionModule: LearningModule {
-        LearningModule(
-            manifest: ModuleManifest(
-                id: ModuleID("music-production"),
-                name: "Music Production",
-                version: "1.0.0",
-                icon: "🎛",
-                description: "Music production, synthesis, mixing, MIDI, and Ableton terminology.",
-                supportedSourceLanguages: ["en", "zh-Hans", "zh-Hant", "fr"],
-                targetLanguage: "zh-Hans",
-                baseModuleID: Self.generalID
-            ),
-            glossary: BuiltInGlossaries.musicProduction,
-            context: ModuleContext(text: "Electronic music production, Ableton Live, synthesis, MIDI, audio effects, mixing, and live performance."),
-            isBuiltIn: true,
-            isEnabled: true
-        )
+        BuiltInModules.musicProduction
     }
 
     private nonisolated static func defaultModuleRoot(fileManager: FileManager) -> URL {

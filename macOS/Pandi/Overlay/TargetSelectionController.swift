@@ -1,17 +1,32 @@
 import AppKit
 
+/// An option that a key flips while the selection overlay is showing, such
+/// as Capture Text's Keep Line Breaks (Command–L).
+struct SelectionModeToggle {
+    let title: String
+    let combo: KeyCombo
+    let isOn: @MainActor () -> Bool
+    let toggle: @MainActor () -> Void
+}
+
 @MainActor
 final class TargetSelectionController: NSObject {
     private var windows: [TargetSelectionWindow] = []
     private var selectionCompletion: ((CGRect) -> Void)?
     private var cancellation: (() -> Void)?
+    private var modeToggles: [SelectionModeToggle] = []
 
     var isActive: Bool { !windows.isEmpty }
 
-    func begin(onSelection: @escaping (CGRect) -> Void, onCancel: @escaping () -> Void) {
+    func begin(
+        modeToggles: [SelectionModeToggle] = [],
+        onSelection: @escaping (CGRect) -> Void,
+        onCancel: @escaping () -> Void
+    ) {
         cancel(notify: false)
         selectionCompletion = onSelection
         cancellation = onCancel
+        self.modeToggles = modeToggles
 
         for screen in NSScreen.screens {
             let window = TargetSelectionWindow(
@@ -34,6 +49,8 @@ final class TargetSelectionController: NSObject {
                 self.finish(window: window, selection: globalRect)
             }
             view.onCancel = { [weak self] in self?.cancel() }
+            view.onKeyDown = { [weak self] event in self?.handleModeKey(event) ?? false }
+            view.modeLines = modeLines()
             window.contentView = view
             windows.append(window)
         }
@@ -48,11 +65,27 @@ final class TargetSelectionController: NSObject {
         cancel(notify: true)
     }
 
+    /// Flips the option bound to the pressed key and redraws its indicator.
+    private func handleModeKey(_ event: NSEvent) -> Bool {
+        guard let toggle = modeToggles.first(where: { $0.combo.matches(event) }) else { return false }
+        toggle.toggle()
+        let lines = modeLines()
+        for window in windows {
+            (window.contentView as? TargetSelectionView)?.modeLines = lines
+        }
+        return true
+    }
+
+    private func modeLines() -> [String] {
+        modeToggles.map { "\($0.combo.symbols)  \($0.title): \($0.isOn() ? "On" : "Off")" }
+    }
+
     private func cancel(notify: Bool) {
         guard !windows.isEmpty || selectionCompletion != nil else { return }
         windows.forEach { $0.orderOut(nil) }
         windows.removeAll()
         selectionCompletion = nil
+        modeToggles = []
         let handler = cancellation
         cancellation = nil
         NSCursor.arrow.set()
@@ -69,6 +102,7 @@ final class TargetSelectionController: NSObject {
         windows.removeAll()
         selectionCompletion = nil
         cancellation = nil
+        modeToggles = []
         NSCursor.arrow.set()
         handler?(selection)
     }
@@ -84,6 +118,11 @@ private final class TargetSelectionWindow: NSPanel {
 private final class TargetSelectionView: NSView {
     var onSelection: ((CGRect) -> Void)?
     var onCancel: (() -> Void)?
+    /// Returns true when the key flipped a mode option.
+    var onKeyDown: ((NSEvent) -> Bool)?
+    var modeLines: [String] = [] {
+        didSet { needsDisplay = true }
+    }
 
     private var dragStart: CGPoint?
     private var selection: CGRect?
@@ -115,7 +154,28 @@ private final class TargetSelectionView: NSView {
         } else {
             bounds.fill()
         }
+        drawModeLines()
         context.restoreGState()
+    }
+
+    /// The Capture Text options and their keys, near the top of the screen.
+    private func drawModeLines() {
+        guard !modeLines.isEmpty else { return }
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: NSFont.monospacedSystemFont(ofSize: 12, weight: .medium),
+            .foregroundColor: NSColor.white
+        ]
+        let strings = modeLines.map { NSAttributedString(string: $0, attributes: attributes) }
+        let lineHeight: CGFloat = 18
+        let width = (strings.map { $0.size().width }.max() ?? 0) + 28
+        let height = CGFloat(strings.count) * lineHeight + 16
+        let panel = CGRect(x: bounds.midX - width / 2, y: bounds.maxY - 90 - height, width: width, height: height)
+        NSColor.black.withAlphaComponent(0.72).setFill()
+        NSBezierPath(roundedRect: panel, xRadius: 10, yRadius: 10).fill()
+        for (index, string) in strings.enumerated() {
+            let y = panel.maxY - 8 - CGFloat(index + 1) * lineHeight + 2
+            string.draw(at: CGPoint(x: panel.minX + 14, y: y))
+        }
     }
 
     override func mouseDown(with event: NSEvent) {
@@ -146,9 +206,15 @@ private final class TargetSelectionView: NSView {
     override func keyDown(with event: NSEvent) {
         if event.keyCode == 53 {
             onCancel?()
+        } else if onKeyDown?(event) == true {
+            return
         } else {
             super.keyDown(with: event)
         }
+    }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        onKeyDown?(event) == true || super.performKeyEquivalent(with: event)
     }
 
     override func cancelOperation(_ sender: Any?) {

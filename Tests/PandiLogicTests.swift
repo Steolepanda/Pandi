@@ -1,6 +1,8 @@
+import AVFoundation
 import XCTest
 import Carbon.HIToolbox
 @testable import Pandi
+import PandiCore
 
 @MainActor
 final class PandiLogicTests: XCTestCase {
@@ -592,36 +594,123 @@ final class PandiLogicTests: XCTestCase {
         XCTAssertFalse(restored.showTextSniperConfirmation)
     }
 
-    func testLearnUnderCursorShortcutChoicePersistsAndFallsBack() {
+    func testRecordedShortcutsPersistIncludingClearedOnes() {
         let suiteName = "PandiTests-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
         let settings = PandiSettings(defaults: defaults)
-        XCTAssertEqual(settings.learnUnderCursorShortcut, .optionSpace)
-        settings.learnUnderCursorShortcut = .shiftOptionSpace
-        XCTAssertEqual(PandiSettings(defaults: defaults).learnUnderCursorShortcut, .shiftOptionSpace)
+        XCTAssertEqual(settings.shortcuts[.learnUnderCursor], .optionSpace)
+        XCTAssertEqual(settings.shortcuts[.captureWithSpeech]?.modifiers, UInt32(cmdKey | shiftKey | optionKey))
+        XCTAssertNil(settings.shortcuts[.readBarcode])
 
-        defaults.set("hyperSpace", forKey: "Pandi.settings.learnUnderCursorShortcut")
-        XCTAssertEqual(PandiSettings(defaults: defaults).learnUnderCursorShortcut, .optionSpace)
+        let barcode = KeyCombo(keyCode: UInt32(kVK_ANSI_B), modifiers: UInt32(controlKey | optionKey), key: "B")
+        settings.shortcuts[.readBarcode] = barcode
+        settings.shortcuts[.learnSelection] = nil
+        settings.captureModeKeys[.textToSpeech] = nil
+
+        let restored = PandiSettings(defaults: defaults)
+        XCTAssertEqual(restored.shortcuts[.readBarcode], barcode)
+        XCTAssertEqual(restored.shortcuts[.readBarcode]?.key, "B")
+        XCTAssertNil(restored.shortcuts[.learnSelection], "A cleared shortcut stays cleared")
+        XCTAssertEqual(restored.shortcuts[.captureText], PandiCommand.captureText.defaultCombo)
+        XCTAssertNil(restored.captureModeKeys[.textToSpeech])
+        XCTAssertEqual(restored.captureModeKeys[.keepLineBreaks], CaptureModeOption.keepLineBreaks.defaultCombo)
     }
 
-    func testLearnUnderCursorChoicesMoveOnlyThatShortcut() {
-        let modifiers = LearnUnderCursorShortcut.allCases.map(\.carbonModifiers)
-        XCTAssertEqual(Set(modifiers).count, modifiers.count)
-        XCTAssertFalse(modifiers.contains(UInt32(controlKey)), "Control–Space switches input sources")
-        XCTAssertTrue(LearnUnderCursorShortcut.allCases.allSatisfy { $0.definition.keyCode == UInt32(kVK_Space) })
-        XCTAssertEqual(
-            LearnUnderCursorShortcut.optionSpace.definition.modifiers,
-            ShortcutDefinition.defaults.first { $0.command == .learnUnderCursor }?.modifiers
-        )
+    func testLegacyLearnUnderCursorChoiceMigrates() {
+        let suiteName = "PandiTests-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
 
-        let moved = ShortcutDefinition.definitions(learnUnderCursor: .controlOptionSpace)
-        XCTAssertEqual(moved.map(\.command), ShortcutDefinition.defaults.map(\.command))
-        XCTAssertEqual(moved.first { $0.command == .learnUnderCursor }?.label, "Control–Option–Space")
-        XCTAssertEqual(moved.first { $0.command == .learnUnderCursor }?.modifiers, UInt32(controlKey | optionKey))
-        XCTAssertEqual(moved.first { $0.command == .captureText }?.keyCode, UInt32(kVK_ANSI_2))
-        XCTAssertEqual(Set(moved.map(\.identifier)).count, moved.count)
+        defaults.set("shiftOptionSpace", forKey: "Pandi.settings.learnUnderCursorShortcut")
+        XCTAssertEqual(PandiSettings(defaults: defaults).shortcuts[.learnUnderCursor], .shiftOptionSpace)
+
+        defaults.set("hyperSpace", forKey: "Pandi.settings.learnUnderCursorShortcut")
+        XCTAssertEqual(PandiSettings(defaults: defaults).shortcuts[.learnUnderCursor], .optionSpace)
+    }
+
+    func testShortcutDefinitionsFollowRecordedKeys() {
+        var combos: [PandiCommand: KeyCombo] = [:]
+        for command in PandiCommand.allCases { combos[command] = command.defaultCombo }
+        combos[.learnUnderCursor] = .controlOptionSpace
+        let definitions = ShortcutDefinition.definitions(from: combos)
+        XCTAssertEqual(definitions.map(\.command), ShortcutDefinition.defaults.map(\.command))
+        XCTAssertEqual(definitions.first { $0.command == .learnUnderCursor }?.label, "Control–Option–Space")
+        XCTAssertEqual(definitions.first { $0.command == .captureText }?.keyCode, UInt32(kVK_ANSI_2))
+        XCTAssertEqual(Set(PandiCommand.allCases.map(\.hotKeyIdentifier)).count, PandiCommand.allCases.count)
+        XCTAssertEqual(PandiCommand.learnUnderCursor.hotKeyIdentifier, 1, "Existing identifiers keep their numbers")
+        XCTAssertEqual(PandiCommand.captureText.hotKeyIdentifier, 3)
+    }
+
+    func testKeyComboDisplayAndReservedKeys() {
+        let speech = PandiCommand.captureWithSpeech.defaultCombo!
+        XCTAssertEqual(speech.symbols, "⌥⇧⌘2")
+        XCTAssertEqual(speech.label, "Option–Shift–Command–2")
+        XCTAssertEqual(KeyCombo.optionSpace.symbols, "⌥Space")
+        XCTAssertEqual(KeyCombo.optionSpace.menuKeyEquivalent, " ")
+        XCTAssertEqual(CaptureModeOption.keepLineBreaks.defaultCombo.menuKeyEquivalent, "l")
+        XCTAssertTrue(KeyCombo(keyCode: UInt32(kVK_ANSI_4), modifiers: UInt32(cmdKey | shiftKey), key: "4").isReservedBySystem)
+        XCTAssertFalse(speech.isReservedBySystem)
+        XCTAssertEqual(
+            KeyCombo(keyCode: UInt32(kVK_ANSI_L), modifiers: UInt32(cmdKey), key: "L"),
+            KeyCombo(keyCode: UInt32(kVK_ANSI_L), modifiers: UInt32(cmdKey), key: "Ł"),
+            "Equality ignores the printed key name"
+        )
+        let globalCombos = PandiCommand.allCases.compactMap(\.defaultCombo)
+        XCTAssertTrue(CaptureModeOption.allCases.allSatisfy { !globalCombos.contains($0.defaultCombo) })
+    }
+
+    func testJoiningLinesHandlesLatinCJKAndHyphenation() {
+        XCTAssertEqual(CapturedTextFormatter.joiningLines("Filter cutoff\nand resonance"), "Filter cutoff and resonance")
+        XCTAssertEqual(CapturedTextFormatter.joiningLines("音乐\n制作"), "音乐制作")
+        XCTAssertEqual(CapturedTextFormatter.joiningLines("你好。\nHello"), "你好。Hello")
+        XCTAssertEqual(CapturedTextFormatter.joiningLines("modu-\nlation depth"), "modulation depth")
+        XCTAssertEqual(CapturedTextFormatter.joiningLines("Low-\nPass"), "Low- Pass", "Capitalized continuations keep the hyphen")
+        XCTAssertEqual(CapturedTextFormatter.joiningLines("a\n\n  b  "), "a b")
+        XCTAssertEqual(CapturedTextFormatter.joiningLines(""), "")
+    }
+
+    func testAdditiveClipboardCollectsUntilCleared() {
+        var history = AdditiveClipboardHistory()
+        XCTAssertEqual(history.append("one"), "one")
+        XCTAssertEqual(history.append("two"), "one\ntwo")
+        XCTAssertEqual(history.entries.count, 2)
+        history.clear()
+        XCTAssertEqual(history.append("three"), "three")
+    }
+
+    func testLinkDetectionOnlyOpensWholeWebLinks() {
+        XCTAssertEqual(LinkDetector.webURL(in: " https://example.com/a?b=1 \n")?.absoluteString, "https://example.com/a?b=1")
+        XCTAssertEqual(LinkDetector.webURL(in: "example.com")?.host, "example.com")
+        XCTAssertNil(LinkDetector.webURL(in: "See https://example.com for more"))
+        XCTAssertNil(LinkDetector.webURL(in: "mailto:someone@example.com"))
+        XCTAssertNil(LinkDetector.webURL(in: "Cutoff 440 Hz"))
+    }
+
+    func testCustomWordsAndRecognitionLanguageReachOCRConfiguration() {
+        let suiteName = "PandiTests-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        XCTAssertEqual(PandiSettings.parseCustomWords("Ableton, Wavetable\nSidechain，混响, Ableton,  "), ["Ableton", "Wavetable", "Sidechain", "混响"])
+        let settings = PandiSettings(defaults: defaults)
+        XCTAssertEqual(settings.ocrConfiguration.current.recognitionLanguages, OCRLanguageConfiguration.defaultRecognitionLanguages)
+        settings.customWords = "Operator, Simpler"
+        settings.recognitionLanguage = "zh-Hans"
+        settings.detectsLanguageAutomatically = false
+        let configuration = settings.ocrConfiguration.current
+        XCTAssertEqual(configuration.customWords, ["Operator", "Simpler"])
+        XCTAssertEqual(configuration.recognitionLanguages, ["zh-Hans", "en-US", "fr-FR", "zh-Hant"])
+        XCTAssertFalse(configuration.automaticallyDetectsLanguage)
+        XCTAssertEqual(OCRService(configuration: settings.ocrConfiguration).recognitionLanguages.first, "zh-Hans")
+        XCTAssertEqual(PandiSettings(defaults: defaults).ocrConfiguration.current, configuration, "Restored on launch")
+    }
+
+    func testSpeechRateMapsWordsPerMinute() {
+        XCTAssertEqual(CapturedTextSpeaker.utteranceRate(wordsPerMinute: 180), AVSpeechUtteranceDefaultSpeechRate, accuracy: 0.001)
+        XCTAssertLessThan(CapturedTextSpeaker.utteranceRate(wordsPerMinute: 90), AVSpeechUtteranceDefaultSpeechRate)
+        XCTAssertLessThanOrEqual(CapturedTextSpeaker.utteranceRate(wordsPerMinute: 450), AVSpeechUtteranceMaximumSpeechRate)
     }
 
     func testInspectorOpensOnFirstLaunchOrWithoutAccessibility() {

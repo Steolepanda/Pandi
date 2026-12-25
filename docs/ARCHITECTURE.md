@@ -23,7 +23,20 @@ Option–Space
            └─ Vision OCR → blocks → cursor-relative selection / display values
     ↓ CursorContext → InspectionRecord (inspector) + learning card
 
-Shift–Command–1 / Shift–Command–2
+Shift–Command–1
+    ↓ snapshot frontmost app and active module
+    ├─ Accessibility selected-text/range read on the focused element
+    │     └─ bounded AX text range → exact focus + sentence → contextual plan
+    └─ no usable AX selection → Shift–Command–1 screen-region overlay
+          ├─ exact target ROI → local OCR
+          └─ Learn-only bounded same-window ROI → unique target match → sentence context
+    ↓ contextual intent → on-device Foundation Models (macOS 26+) → Chinese suggestion
+    ↓ card preview + pinyin + explicit word/sentence copy
+
+Learn Screen Region…
+    ↓ existing per-display screen-region selection and OCR learning path
+
+Shift–Command–2
     ↓ per-display AppKit selection overlay (Escape cancels)
     ↓ exact Quartz region → single-frame capture → Vision OCR → reading order
     ↓ TextCaptureResult
@@ -49,14 +62,16 @@ Learn Clipboard
 - `CursorContextResolver` owns the AX-first fallback flow and returns a structured `PerceptionResult`. Pandi's own card and inspector are read through Accessibility only; OCR would read whatever is hidden behind them.
 - `InspectionCoordinator` runs the four commands and publishes one `InspectionRecord` per result. Problems that do not open a learning card (a missing permission, no text in a Capture Text selection) and copy confirmations are published as `HUDNotice`s, which `StatusHUD` shows at the bottom of the display, because shortcuts usually run with the inspector closed. It does not own settings or modules; views observe `PandiSettings` and `ModuleManager` directly, and `AppDelegate` subscribes to them with Combine.
 - `CaptureCoordinator` owns the reusable region-selection lifecycle and delegates selected-region work to `OCRCapturePipeline`. Learn Selection and Capture Text share the same selection controller and OCR pipeline.
-- `OCRCapturePipeline` owns selected-region capture, OCR, block reconstruction, text normalization, and capture diagnostics.
+- `AXSelectedTextProvider` reads only the focused non-secure element in the snapshotted frontmost app, validates the selection/range, then reads at most 800 UTF-16 units around it off the main actor. It does not copy through the clipboard.
+- `LearningContextExtractor` keeps a composed-character-safe focus range, selects a bounded sentence, and rejects ambiguous OCR matches. `ContextualWordPlanner` fixes the English-to-module-language direction and caps glossary/module context.
+- `OCRCapturePipeline` owns selected-region capture, OCR, block reconstruction, text normalization, and capture diagnostics. Its separate context method requires a known app-owned window and is only used by Learn Selection; Capture Text and Capture Last Selection remain exact-region operations.
 - `ClipboardService` is the only pasteboard writer. Capture Text trims outer whitespace, preserves internal line breaks, and does not touch the clipboard when no usable text is detected.
 - `ModuleManager` loads the undeletable General and Music Production built-ins (the latter with the `BuiltInGlossaries.musicProduction` starter glossary), restores the active module, and validates/imports data-only `.pandi-module` directories under Application Support. `knowledge(for:)` returns an immutable `ModuleKnowledge` snapshot of a module plus its `baseModuleID` chain. External packages cannot execute code.
-- `LocalLearningEngine` is fully on-device: `NLLanguageRecognizer` constrained to the module's source languages, pinyin via `PinyinTransliterator`, and `GlossaryMatcher` (whole-word Latin matches, substring Han matches, longest match wins). Chinese variant resolution is separate from recognition: `HanVariant` trusts the ICU Simplified/Traditional script transforms when the captured characters actually differ ("收藏夹" is Simplified, "系統設定" is Traditional) and otherwise falls back to the variant the module declares, because the recognizer reports Traditional for characters shared by both scripts ("回放") and that would ask macOS for the wrong on-device model. It returns a `TranslationPlan`; `LearningCardView` executes it with Apple's Translation framework on macOS 15+ because translation sessions are handed out through SwiftUI. Text already in the module's target language is translated into the user's system language.
+- `LocalLearningEngine` is fully on-device: `NLLanguageRecognizer` constrained to the module's source languages, pinyin via `PinyinTransliterator`, and `GlossaryMatcher` (whole-word Latin matches, substring Han matches, longest match wins). For a separate contextual intent, it returns a `ContextualWordPlan` without changing ordinary language direction. `FoundationModelsWordTranslator` uses a fresh structured, quoted-data session on macOS 26+, after checking model and language availability. `LearningCardView` builds the completed sentence locally from the exact focus range; unsupported systems offer word-only Translation as a labeled fallback.
 - `PinyinTransliterator` reads whole words with `CFStringTokenizer` (`kCFStringTokenizerAttributeLatinTranscription`, zh-Hans or zh-Hant dictionary by `HanVariant`), because `CFStringTransform` reads each character on its own and gets polyphonic words wrong (音乐 "yīn lè", 调制 "diào zhì"). The tokenizer's "v" for ü is normalized, syllables starting with a/o/e get an apostrophe (xī'ān), and each word's reading is split into one syllable per character, guided by the isolated readings, so a chip shows the reading in its word (行 háng in 银行) along with the word and the isolated reading. A split that is not unambiguous falls back to isolated readings.
 - `LearningPanelController` shows the card in a non-activating floating panel beside the text; the frontmost app stays active and keeps the keyboard. The panel is ordered front without becoming key, and `becomesKeyOnlyIfNeeded` keeps chip and button clicks from making it key, so typing (including Live's Space) still reaches the app being learned. A global key monitor closes the card on Escape while it is open. The card is only shown after capture, so it never appears in captured pixels. The card's header is a drag handle: the controller moves the panel with the drag translation and remembers that the user placed it, so later results in the same card keep that position (clamped on screen) instead of snapping back to the anchor. Closing the card forgets the placement and the next card is anchored to its own text.
 - `LearningCardView` executes the translation plan through Apple's Translation framework. Each new phase carries a fresh request id, so re-learning the same text re-runs translation; a watchdog nudges a missed session once and then surfaces a retry instead of leaving the spinner stuck forever. Pointing at a character chip shows its meaning: `HanCharacterGlossary` serves a short offline English gloss from the bundled Unihan `kDefinition` table (parsed once, off the main actor), and the view adds the active module's definition when the character occurs in a glossary term.
-- `ShortcutManager` owns the three global commands and exposes explicit registration states: Option–Space (learn under cursor), Shift–Command–1 (learn selection), Shift–Command–2 (capture text). Shift–Command–3/4/5 stay free for macOS screenshots.
+- `ShortcutManager` owns the global commands and exposes explicit registration states: Option–Space (learn under cursor), Shift–Command–1 (learn highlighted text or screen region), Shift–Command–2 (capture text). The menu and inspector also expose Learn Screen Region… directly. Shift–Command–3/4/5 stay free for macOS screenshots.
 
 ## Explicit limitations
 

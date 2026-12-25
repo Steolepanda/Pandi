@@ -204,6 +204,11 @@ private final class FakeCapture: ScreenCapturing, @unchecked Sendable {
         frame(for: region)
     }
 
+    func captureContext(region: CGRect, anchor: CGPoint, windowOwnerPID: pid_t?) async -> CaptureFrame? {
+        guard windowOwnerPID != nil else { return nil }
+        return frame(for: region)
+    }
+
     func captureExact(region: CGRect, anchor: CGPoint) async -> CaptureFrame? {
         frame(for: region)
     }
