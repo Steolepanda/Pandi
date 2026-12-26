@@ -1,8 +1,24 @@
 # Pandi
 
+## [⬇️ Download Pandi for Mac](https://github.com/Steolepanda/Pandi/releases/latest/download/Pandi.dmg)
+
+Free, for Apple silicon and Intel Macs with macOS 13 or newer. [How to install](#install)
+
 ![Meet Pandi: learn Chinese from whatever’s on your screen](Demo/Meet%20Pandi%20-%20slide%201.jpg)
 
 Pandi is a private, local-first, screen-aware language-learning companion for macOS. Ableton / Music Production is the first learning module; the perception and capture layers are application-agnostic.
+
+## Install
+
+1. **[Download Pandi.dmg](https://github.com/Steolepanda/Pandi/releases/latest/download/Pandi.dmg)**, open it, and drag **Pandi** onto **Applications**.
+2. Open Pandi from Applications. macOS blocks it the first time, because this build is not notarized by Apple:
+   - **macOS 15 or newer:** close the warning, go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+   - **macOS 13 or 14:** Control-click Pandi in Applications, choose **Open**, then **Open** again.
+3. Allow **Accessibility** and **Screen Recording** when Pandi asks, so it can read the text you point at ([why](#required-permissions)). Then look for 🐼 in the menu bar.
+
+Try it: point at some Chinese text and press **Option–Space**. See [all shortcuts](#use).
+
+The iPhone app is not available as a download yet; it has to be [built with Xcode](#ios-keyboard).
 
 ## V0 goal
 
@@ -14,7 +30,7 @@ macOS Accessibility + targeted local Vision OCR
 
 This repository currently contains Phase 1A (Accessibility inspection), Phase 1B (cursor-relative text recognition), Build 2 of the perception layer, Build 3's manual Target Mode, Build 4's hardening pass, and Build 5. Build 5 adds a shared selected-region OCR pipeline, global text capture to the clipboard, a persistent menu-bar utility surface, data-only Learning Modules, and the first on-device learning loop: pinyin, module glossary lookup, and translation through Apple's on-device Translation framework, shown in a card next to the text. Contextual English-to-Chinese gap suggestions use Apple Foundation Models when available. Max for Live, cloud services, telemetry, and Clicky integration remain intentionally out of scope.
 
-## Build and run
+## Build from source
 
 Requirements:
 
